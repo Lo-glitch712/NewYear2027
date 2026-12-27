@@ -1,0 +1,3844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 ✦</title>
+  <!-- Supabase JS v2 client CDN (safe browser publishable key configured below) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /* =====================================================================
+       Midnight Navy & Gold New Year ASCII Terminal Palette
+       ===================================================================== */
+    :root {
+      --bg-deep: #070b18;
+      --bg-mid: #0d1630;
+      --bg-panel: rgba(11, 18, 38, 0.9);
+      --bg-card: rgba(7, 12, 26, 0.82);
+      --cream: #f7f0e1;
+      --cream-dim: #a8b4cb;
+      --gold: #ffd66b;
+      --gold-bright: #fff0b8;
+      --amber: #ffae52;
+      --rose: #ff7b9c;
+      --ice: #9ae3ff;
+      --mint: #6ee7b7;
+      --danger: #ff6b6b;
+      --border-soft: rgba(247, 240, 225, 0.2);
+      --border-gold: rgba(255, 214, 107, 0.42);
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 50% 14%, #1a2952 0%, var(--bg-mid) 46%, var(--bg-deep) 100%);
+      color: var(--cream);
+      font-family: var(--font-mono);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 10px 36px;
+      position: relative;
+      min-height: 100dvh;
+    }
+
+    /* =====================================================================
+       Animated Fireworks Canvas & Sparkle Particle Layer
+       ===================================================================== */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #sparkle-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    .sparkle-particle {
+      position: fixed;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      pointer-events: none;
+      user-select: none;
+      will-change: transform, opacity;
+      text-shadow: 0 0 8px currentColor;
+      animation: sparkleFloat var(--dur, 1.4s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sparkleFloat {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.7) rotate(0deg);
+      }
+      75% { opacity: 0.9; }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -80px))) scale(1.25) rotate(var(--rot, 120deg));
+      }
+    }
+
+    /* =====================================================================
+       Main Stage Container & View Transitions
+       ===================================================================== */
+    .stage-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .view {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view.hidden {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      visibility: hidden;
+    }
+
+    .view.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      position: relative;
+      visibility: visible;
+    }
+
+    /* Color utility classes for ASCII art */
+    .ascii-pre {
+      font-family: var(--font-mono);
+      white-space: pre;
+      line-height: 1.28;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+
+    .c-gold { color: var(--gold); text-shadow: 0 0 8px rgba(255, 214, 107, 0.45); }
+    .c-amber { color: var(--amber); text-shadow: 0 0 8px rgba(255, 174, 82, 0.4); }
+    .c-rose { color: var(--rose); text-shadow: 0 0 8px rgba(255, 123, 156, 0.4); }
+    .c-ice { color: var(--ice); text-shadow: 0 0 8px rgba(154, 227, 255, 0.42); }
+    .c-mint { color: var(--mint); text-shadow: 0 0 8px rgba(110, 231, 183, 0.35); }
+    .c-cream { color: var(--cream); }
+    .c-dim { color: var(--cream-dim); }
+
+    .twinkle {
+      display: inline-block;
+      transition: opacity 0.6s ease, color 0.6s ease, text-shadow 0.6s ease;
+    }
+
+    /* =====================================================================
+       Shared Panel, Status Cards & Buttons
+       ===================================================================== */
+    .terminal-frame {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      box-shadow:
+        0 22px 60px rgba(0, 0, 0, 0.58),
+        0 0 40px rgba(255, 214, 107, 0.07),
+        inset 0 0 32px rgba(7, 11, 24, 0.55);
+      padding: clamp(14px, 3vw, 24px);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .status-card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: clamp(20px, 4vw, 30px);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+    }
+
+    .status-card h2 {
+      font-size: clamp(14px, 3.4vw, 17px);
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .status-card p {
+      font-size: clamp(11.5px, 2.8vw, 13px);
+      color: var(--cream-dim);
+      line-height: 1.65;
+    }
+
+    .spinner-ascii {
+      color: var(--gold);
+      font-size: 16px;
+      animation: pulseGlow 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; text-shadow: 0 0 14px rgba(255, 214, 107, 0.8); }
+    }
+
+    .ascii-btn {
+      font-family: var(--font-mono);
+      font-size: clamp(11.5px, 2.8vw, 13px);
+      color: var(--gold);
+      background: rgba(20, 31, 64, 0.9);
+      border: 1px solid var(--border-gold);
+      border-radius: 7px;
+      padding: 10px 16px;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease, color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 0 16px rgba(255, 214, 107, 0.14);
+      white-space: nowrap;
+    }
+
+    .ascii-btn:hover,
+    .ascii-btn:focus-visible {
+      background: rgba(255, 214, 107, 0.15);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      box-shadow: 0 0 22px rgba(255, 214, 107, 0.3);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .ascii-btn:active { transform: translateY(1px); }
+
+    .ascii-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .ascii-btn.secondary {
+      color: var(--cream);
+      border-color: var(--border-soft);
+      background: rgba(255, 255, 255, 0.04);
+      box-shadow: none;
+    }
+
+    .ascii-btn.secondary:hover,
+    .ascii-btn.secondary:focus-visible {
+      border-color: var(--ice);
+      color: var(--ice);
+      background: rgba(154, 227, 255, 0.1);
+      box-shadow: 0 0 16px rgba(154, 227, 255, 0.18);
+    }
+
+    .ascii-btn.danger {
+      color: var(--danger);
+      border-color: rgba(255, 107, 107, 0.42);
+      background: rgba(255, 107, 107, 0.07);
+      box-shadow: none;
+    }
+
+    .ascii-btn.danger:hover,
+    .ascii-btn.danger:focus-visible {
+      border-color: var(--danger);
+      background: rgba(255, 107, 107, 0.16);
+      color: #ff9c9c;
+    }
+
+    .ascii-btn.primary-glow {
+      animation: btnGlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes btnGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(255, 214, 107, 0.2); }
+      50% { box-shadow: 0 0 28px rgba(255, 214, 107, 0.46); }
+    }
+
+    .ctrl-btn {
+      font-family: var(--font-mono);
+      font-size: clamp(10.2px, 2.5vw, 11.8px);
+      color: var(--cream);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(247, 240, 225, 0.22);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover,
+    .ctrl-btn:focus-visible {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(255, 214, 107, 0.1);
+      outline: none;
+    }
+
+    .ctrl-btn.music-on {
+      border-color: rgba(110, 231, 183, 0.55);
+      color: var(--mint);
+    }
+
+    .ctrl-btn.danger-sm:hover,
+    .ctrl-btn.danger-sm:focus-visible {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(255, 107, 107, 0.12);
+    }
+
+    .ctrl-btn.active-pill {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(255, 214, 107, 0.14);
+    }
+
+    /* =====================================================================
+       Stage 1: Sealed ASCII Envelope View
+       ===================================================================== */
+    .envelope-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 8px;
+    }
+
+    .envelope-trigger {
+      background: transparent;
+      border: none;
+      padding: 10px 6px;
+      cursor: pointer;
+      color: var(--cream);
+      border-radius: 10px;
+      transition: transform 0.25s ease, filter 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+      max-width: 100%;
+    }
+
+    .envelope-trigger:hover,
+    .envelope-trigger:focus-visible {
+      transform: translateY(-3px) scale(1.015);
+      filter: drop-shadow(0 0 18px rgba(255, 214, 107, 0.26));
+      outline: none;
+    }
+
+    .envelope-trigger:active { transform: translateY(0) scale(0.99); }
+
+    .envelope-ascii {
+      font-size: clamp(8.4px, 2.45vw, 15px);
+      line-height: 1.32;
+      text-align: left;
+      background: linear-gradient(180deg, rgba(16, 26, 56, 0.8), rgba(7, 11, 24, 0.92));
+      border-radius: 10px;
+      padding: 10px 8px;
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.48), inset 0 0 26px rgba(255, 214, 107, 0.05);
+    }
+
+    .env-hint {
+      font-size: clamp(11px, 2.8vw, 12.5px);
+      color: var(--cream-dim);
+      letter-spacing: 0.04em;
+      opacity: 0.86;
+      text-align: center;
+    }
+
+    /* =====================================================================
+       Stage 2: Opened Letter View (Recipient)
+       ===================================================================== */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(247, 240, 225, 0.2);
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .year-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0 2px;
+      width: 100%;
+    }
+
+    .year-art {
+      font-size: clamp(7.2px, 2vw, 11.4px);
+      line-height: 1.12;
+      text-align: center;
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(255, 214, 107, 0.55), 0 0 24px rgba(255, 174, 82, 0.22);
+      animation: yearGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes yearGlow {
+      0%, 100% {
+        color: #ffd66b;
+        text-shadow: 0 0 10px rgba(255, 214, 107, 0.52), 0 0 22px rgba(255, 174, 82, 0.22);
+      }
+      50% {
+        color: #fff2c2;
+        text-shadow: 0 0 16px rgba(255, 238, 170, 0.9), 0 0 34px rgba(255, 214, 107, 0.45);
+      }
+    }
+
+    .countdown-pill {
+      font-size: clamp(10px, 2.5vw, 11.8px);
+      color: var(--ice);
+      border: 1px solid rgba(154, 227, 255, 0.34);
+      background: rgba(154, 227, 255, 0.06);
+      border-radius: 999px;
+      padding: 5px 14px;
+      letter-spacing: 0.05em;
+      text-align: center;
+    }
+
+    .countdown-pill.celebrate {
+      color: var(--gold-bright);
+      border-color: rgba(255, 214, 107, 0.58);
+      background: rgba(255, 214, 107, 0.12);
+    }
+
+    /* Interactive Wish Capsules */
+    .gifts-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gift-note-slot {
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: clamp(10.8px, 2.7vw, 12.5px);
+      color: var(--gold);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .gift-note-slot.empty {
+      opacity: 0.62;
+      color: var(--cream-dim);
+      font-size: clamp(10px, 2.4vw, 11.5px);
+    }
+
+    .gift-note-slot.pop { animation: notePop 0.35s ease; }
+
+    @keyframes notePop {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .gifts-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(6px, 2.2vw, 22px);
+      width: 100%;
+    }
+
+    .gift-box {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 5px 6px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      color: var(--cream);
+    }
+
+    .gift-box:hover,
+    .gift-box:focus-visible {
+      transform: translateY(-3px);
+      border-color: rgba(255, 214, 107, 0.38);
+      background: rgba(255, 255, 255, 0.04);
+      outline: none;
+    }
+
+    .gift-box:active { transform: scale(0.96); }
+
+    .gift-box pre {
+      font-family: var(--font-mono);
+      white-space: pre;
+      font-size: clamp(8.4px, 2.3vw, 12px);
+      line-height: 1.15;
+      text-align: left;
+      pointer-events: none;
+    }
+
+    .gift-box.opened {
+      border-color: rgba(255, 214, 107, 0.32);
+      background: rgba(255, 214, 107, 0.05);
+    }
+
+    /* Framed ASCII Letter Body */
+    .letter-box {
+      width: 100%;
+      border: 1px solid rgba(247, 240, 225, 0.3);
+      border-radius: 10px;
+      background: var(--bg-card);
+      padding: clamp(14px, 3.2vw, 22px);
+      position: relative;
+      cursor: pointer;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .letter-box::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px dashed rgba(255, 214, 107, 0.16);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .letter-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(247, 240, 225, 0.16);
+    }
+
+    .letter-title {
+      font-size: clamp(11px, 2.8vw, 14px);
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 10px rgba(255, 214, 107, 0.32);
+    }
+
+    .letter-postmark {
+      font-size: clamp(10px, 2.4vw, 11.5px);
+      color: var(--ice);
+      border: 1px solid rgba(154, 227, 255, 0.42);
+      border-radius: 5px;
+      padding: 2px 8px;
+      letter-spacing: 0.08em;
+    }
+
+    .letter-content {
+      font-size: clamp(12.2px, 3vw, 14px);
+      line-height: 1.72;
+      color: var(--cream);
+      min-height: 165px;
+      word-break: break-word;
+    }
+
+    .letter-content p { margin-bottom: 13px; }
+    .letter-content p:last-child { margin-bottom: 0; }
+
+    .letter-signoff {
+      margin-top: 16px;
+      color: var(--cream);
+    }
+
+    .letter-signoff .sig-name {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .cursor {
+      display: inline-block;
+      color: var(--gold);
+      animation: blinkCursor 0.85s step-end infinite;
+      margin-left: 1px;
+    }
+
+    @keyframes blinkCursor {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .skip-hint {
+      font-size: 10.5px;
+      color: var(--cream-dim);
+      opacity: 0.58;
+      text-align: right;
+      margin-top: 8px;
+      transition: opacity 0.3s ease;
+    }
+
+    .skip-hint.done {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .letter-footer-action {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       Reply to Lon Card (Recipient View)
+       ===================================================================== */
+    .reply-card {
+      width: 100%;
+      border: 1px dashed rgba(255, 214, 107, 0.35);
+      border-radius: 10px;
+      background: rgba(12, 20, 44, 0.72);
+      padding: clamp(14px, 3vw, 20px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reply-card-title {
+      font-size: clamp(11.5px, 2.8vw, 13px);
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .reply-card-sub {
+      font-size: clamp(10.5px, 2.5vw, 11.8px);
+      color: var(--cream-dim);
+      line-height: 1.5;
+    }
+
+    .reply-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reply-sent-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid rgba(110, 231, 183, 0.42);
+      border-radius: 8px;
+      background: rgba(110, 231, 183, 0.07);
+    }
+
+    .reply-sent-title {
+      font-size: 12px;
+      color: var(--mint);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .reply-sent-preview {
+      font-size: 12px;
+      color: var(--cream);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* =====================================================================
+       Admin Studio View
+       ===================================================================== */
+    .admin-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(247, 240, 225, 0.2);
+    }
+
+    .admin-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .admin-title {
+      font-size: clamp(13px, 3.2vw, 16px);
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .db-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      color: var(--cream-dim);
+      width: fit-content;
+    }
+
+    .db-badge.connected {
+      color: var(--mint);
+      border-color: rgba(110, 231, 183, 0.45);
+      background: rgba(110, 231, 183, 0.08);
+    }
+
+    .db-badge.missing_tables {
+      color: var(--amber);
+      border-color: rgba(255, 174, 82, 0.5);
+      background: rgba(255, 174, 82, 0.09);
+    }
+
+    .db-badge.offline {
+      color: var(--rose);
+      border-color: rgba(255, 123, 156, 0.48);
+      background: rgba(255, 123, 156, 0.09);
+    }
+
+    .mode-banner {
+      display: none;
+      border: 1px solid rgba(255, 174, 82, 0.48);
+      background: rgba(255, 174, 82, 0.09);
+      color: var(--gold-bright);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: clamp(10.8px, 2.5vw, 12px);
+      line-height: 1.55;
+      gap: 8px;
+      flex-direction: column;
+    }
+
+    .mode-banner.show { display: flex; }
+
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: clamp(11px, 2.6vw, 12.2px);
+      color: var(--cream-dim);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 9px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover,
+    .tab-btn:focus-visible {
+      color: var(--cream);
+      border-color: rgba(255, 214, 107, 0.45);
+      outline: none;
+    }
+
+    .tab-btn.active {
+      color: var(--gold);
+      border-color: var(--gold);
+      background: rgba(255, 214, 107, 0.13);
+      box-shadow: 0 0 14px rgba(255, 214, 107, 0.18);
+    }
+
+    .unread-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--rose);
+      color: #070b18;
+      font-size: 10.5px;
+      font-weight: 700;
+      box-shadow: 0 0 10px rgba(255, 123, 156, 0.7);
+      animation: badgePulse 2s ease-in-out infinite;
+    }
+
+    .unread-badge.show { display: inline-flex; }
+
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel.active { display: flex; }
+
+    .template-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--cream-dim);
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 580px) {
+      .field-grid-2,
+      .field-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      color: var(--cream-dim);
+      letter-spacing: 0.03em;
+    }
+
+    .ascii-input,
+    .ascii-textarea {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: clamp(12px, 2.8vw, 13px);
+      color: var(--cream);
+      background: rgba(5, 9, 20, 0.85);
+      border: 1px solid rgba(247, 240, 225, 0.24);
+      border-radius: 7px;
+      padding: 10px 12px;
+      line-height: 1.5;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ascii-textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .ascii-input:focus,
+    .ascii-textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(255, 214, 107, 0.16);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .helper-note {
+      font-size: 11px;
+      color: var(--cream-dim);
+      line-height: 1.5;
+    }
+
+    /* Shareable URL Box */
+    .share-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      border-radius: 10px;
+      background: rgba(110, 231, 183, 0.06);
+    }
+
+    .share-box.show { display: flex; }
+
+    .share-box-title {
+      font-size: 12.2px;
+      color: var(--mint);
+      font-weight: 700;
+    }
+
+    .share-url-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .share-url-input {
+      flex: 1 1 240px;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--gold-bright);
+      background: rgba(5, 9, 20, 0.9);
+      border: 1px solid rgba(255, 214, 107, 0.35);
+      border-radius: 7px;
+      padding: 9px 11px;
+    }
+
+    /* Lists (My Letters & Replies Inbox) */
+    .list-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-state {
+      border: 1px dashed rgba(247, 240, 225, 0.22);
+      border-radius: 10px;
+      padding: 24px 16px;
+      text-align: center;
+      font-size: 12.2px;
+      color: var(--cream-dim);
+      line-height: 1.6;
+    }
+
+    .item-card {
+      border: 1px solid rgba(247, 240, 225, 0.2);
+      border-radius: 10px;
+      background: rgba(7, 12, 26, 0.8);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .item-card.unread {
+      border-color: rgba(255, 123, 156, 0.65);
+      background: rgba(255, 123, 156, 0.08);
+      box-shadow: 0 0 18px rgba(255, 123, 156, 0.14);
+    }
+
+    .item-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .item-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .item-pill {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(154, 227, 255, 0.35);
+      color: var(--ice);
+      font-weight: 400;
+    }
+
+    .item-pill.new-pill {
+      border-color: var(--rose);
+      background: var(--rose);
+      color: #070b18;
+      font-weight: 700;
+    }
+
+    .item-meta {
+      font-size: 10.5px;
+      color: var(--cream-dim);
+    }
+
+    .item-body {
+      font-size: 12.2px;
+      color: var(--cream);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Floating Back-to-Studio bar when previewing from Admin */
+    .preview-back-bar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(7, 11, 24, 0.94);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 6px 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .preview-back-bar.show { display: inline-flex; }
+
+    /* Toast Notification Banner */
+    .toast-stack {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 24px));
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      pointer-events: auto;
+      background: rgba(11, 18, 38, 0.96);
+      border: 1px solid var(--gold);
+      color: var(--cream);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 11.8px;
+      line-height: 1.45;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+      animation: toastIn 0.28s ease;
+    }
+
+    .toast-msg.error { border-color: var(--danger); color: #ffb3b3; }
+    .toast-msg.reply { border-color: var(--rose); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom ASCII Modal (used for PIN settings & Delete confirmations — no alert/confirm/prompt!) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(4, 7, 16, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .modal-desc {
+      font-size: 11.8px;
+      color: var(--cream-dim);
+      line-height: 1.55;
+    }
+
+    .modal-error {
+      font-size: 11.2px;
+      color: var(--danger);
+      min-height: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .preview-back-bar {
+        top: auto;
+        bottom: 12px;
+        left: auto;
+        right: 12px;
+        transform: none;
+      }
+      .toast-stack {
+        bottom: 62px;
+        right: 12px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      body { padding: 12px 8px 28px; }
+      .terminal-frame { padding: 12px 10px; }
+      .envelope-ascii { font-size: 7.9px; line-height: 1.28; }
+      .year-art { font-size: 6.4px; }
+      .gift-box pre { font-size: 7.8px; }
+      .gifts-row { gap: 4px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .year-art,
+      .ascii-btn.primary-glow,
+      .cursor,
+      .unread-badge,
+      .spinner-ascii {
+        animation: none;
+      }
+      .view { transition: opacity 0.25s ease; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Midnight ASCII Fireworks Canvas -->
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sparkle Burst Overlay -->
+  <div id="sparkle-layer" aria-hidden="true"></div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Preview-from-Admin Floating Bar -->
+  <div id="preview-back-bar" class="preview-back-bar">
+    <span class="c-gold" style="font-size:11px;">PREVIEW MODE</span>
+    <button id="exit-preview-btn" class="ctrl-btn" type="button">[ ← Back to Studio ]</button>
+  </div>
+
+  <!-- Custom ASCII Modal (PIN Setup & Delete Confirm) -->
+  <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div id="modal-title" class="modal-title">Modal Title</div>
+      <div id="modal-desc" class="modal-desc"></div>
+      <div id="modal-fields" style="display:flex; flex-direction:column; gap:10px;"></div>
+      <div id="modal-error" class="modal-error" role="alert"></div>
+      <div id="modal-actions" class="action-row" style="justify-content:flex-end;"></div>
+    </div>
+  </div>
+
+  <main class="stage-wrapper">
+    <!-- ===================================================================
+         VIEW 0: Loading Screen
+         =================================================================== -->
+    <section id="loading-view" class="view active" aria-label="Loading">
+      <div class="status-card">
+        <div class="spinner-ascii">✦ ✧ ✦</div>
+        <h2 id="loading-text">Loading New Year 2027 Studio...</h2>
+        <p id="loading-sub">Connecting to Supabase database...</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 1: Letter Not Found / Diagnostic Screen
+         =================================================================== -->
+    <section id="notfound-view" class="view hidden" aria-label="Letter Not Found">
+      <div class="status-card">
+        <h2 id="notfound-title">[ ✕ Letter Not Found ]</h2>
+        <p id="notfound-reason">This link may be incorrect, incomplete, or the letter was removed by the sender.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 2: Optional Admin PIN Unlock Screen
+         =================================================================== -->
+    <section id="pin-view" class="view hidden" aria-label="Admin PIN Lock">
+      <form id="pin-unlock-form" class="status-card">
+        <h2>[ 🔒 Studio Locked ]</h2>
+        <p>Enter your Admin PIN to open Lon's New Year 2027 Letter Studio.</p>
+        <input id="pin-unlock-input" class="ascii-input" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter PIN" style="text-align:center; max-width:220px;" />
+        <div id="pin-unlock-error" class="modal-error" role="alert"></div>
+        <button class="ascii-btn primary-glow" type="submit">[ Unlock Studio ]</button>
+      </form>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 3: Lon's Admin Studio (Create, Manage, Share & Replies)
+         =================================================================== -->
+    <section id="admin-view" class="view hidden" aria-label="Lon's New Year Letter Admin Studio">
+      <div class="terminal-frame">
+        <header class="admin-header">
+          <div class="admin-brand">
+            <span class="admin-title">✦ NEW YEAR 2027 STUDIO ✦</span>
+            <span id="db-status-badge" class="db-badge">● Connecting...</span>
+          </div>
+          <div class="bar-group">
+            <button id="reconnect-btn" class="ctrl-btn" type="button" style="display:none;">[ ↻ Reconnect ]</button>
+            <button id="pin-settings-btn" class="ctrl-btn" type="button">[ 🔓 Set PIN ]</button>
+            <button id="lock-studio-btn" class="ctrl-btn" type="button" style="display:none;">[ 🔒 Lock ]</button>
+          </div>
+        </header>
+
+        <!-- Helpful setup banner if Supabase tables haven't been created yet -->
+        <div id="db-setup-banner" class="mode-banner" role="alert"></div>
+
+        <!-- Admin Navigation Tabs -->
+        <nav class="admin-tabs" aria-label="Studio Sections">
+          <button class="tab-btn active" type="button" data-tab="compose">[ ✎ Create Letter ]</button>
+          <button class="tab-btn" type="button" data-tab="letters">[ ✉ My Letters <span id="letters-count">0</span> ]</button>
+          <button class="tab-btn" type="button" data-tab="replies">
+            [ ✦ Replies ]
+            <span id="unread-badge" class="unread-badge" aria-label="unread replies">0</span>
+          </button>
+        </nav>
+
+        <!-- TAB A: Create / Edit Letter -->
+        <div id="tab-compose" class="tab-panel active">
+          <div class="template-row">
+            <span>Quick templates:</span>
+            <button class="ctrl-btn" type="button" data-template="heartfelt">[ Heartfelt ]</button>
+            <button class="ctrl-btn" type="button" data-template="love">[ My Love / GF ]</button>
+            <button class="ctrl-btn" type="button" data-template="barkada">[ Barkada ]</button>
+          </div>
+
+          <form id="compose-form" style="display:flex; flex-direction:column; gap:12px;">
+            <input id="editing-letter-id" type="hidden" value="" />
+
+            <div class="field-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="inp-recipient">Recipient Name *</label>
+                <input id="inp-recipient" class="ascii-input" type="text" maxlength="40" placeholder="e.g., Janice / My Love / Burger Seller Group" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="inp-sender">From (Sender Name)</label>
+                <input id="inp-sender" class="ascii-input" type="text" maxlength="30" value="Lon" />
+              </div>
+            </div>
+
+            <div class="field-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="inp-header">Letter Header Title</label>
+                <input id="inp-header" class="ascii-input" type="text" maxlength="60" placeholder="✦ HAPPY NEW YEAR 2027, YOU ✦" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="inp-postmark">Postmark Stamp</label>
+                <input id="inp-postmark" class="ascii-input" type="text" maxlength="12" value="JAN 2027" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="inp-message">Letter Message * (leave a blank line between paragraphs)</label>
+              <textarea id="inp-message" class="ascii-textarea" style="min-height:150px;" placeholder="Write your New Year 2027 message here..." required></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="inp-signoff">Sign-off Line</label>
+              <input id="inp-signoff" class="ascii-input" type="text" maxlength="50" value="With gratitude," />
+            </div>
+
+            <div class="field-grid-3">
+              <div class="field-group">
+                <label class="field-label" for="inp-wish-0">Wish Box 1</label>
+                <input id="inp-wish-0" class="ascii-input" type="text" maxlength="90" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="inp-wish-1">Wish Box 2</label>
+                <input id="inp-wish-1" class="ascii-input" type="text" maxlength="90" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="inp-wish-2">Wish Box 3</label>
+                <input id="inp-wish-2" class="ascii-input" type="text" maxlength="90" />
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button id="save-letter-btn" class="ascii-btn primary-glow" type="submit">[ ✦ Save &amp; Generate URL ]</button>
+              <button id="live-preview-btn" class="ascii-btn secondary" type="button">[ 👁 Live Preview ]</button>
+              <button id="clear-form-btn" class="ctrl-btn" type="button">[ Clear Form ]</button>
+            </div>
+          </form>
+
+          <!-- Generated Shareable URL Box -->
+          <div id="share-box" class="share-box" role="status" aria-live="polite">
+            <div class="share-box-title" id="share-box-title">✦ Letter saved! Send this private link to your recipient:</div>
+            <div id="share-env-warning" class="mode-banner" role="alert"></div>
+            <div class="field-group">
+              <label class="field-label" for="share-base-url-input">Hosted Site URL (optional — paste your live link if hosting this file online)</label>
+              <input id="share-base-url-input" class="ascii-input" type="url" placeholder="https://your-site.netlify.app/index.html" />
+            </div>
+            <div class="share-url-row">
+              <input id="share-url-input" class="share-url-input" type="text" readonly />
+              <button id="copy-share-url-btn" class="ascii-btn" type="button">[ Copy URL ]</button>
+              <button id="copy-portable-url-btn" class="ascii-btn secondary" type="button">[ Copy Portable ]</button>
+              <button id="preview-saved-btn" class="ascii-btn secondary" type="button">[ Preview ]</button>
+            </div>
+            <div id="share-helper-note" class="helper-note">
+              When they open this link, they will ONLY see their own sealed envelope, letter, and the "Reply to Lon" box.
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB B: Saved Letters List -->
+        <div id="tab-letters" class="tab-panel">
+          <div class="list-toolbar">
+            <span class="helper-note">All letters stored in your Supabase database:</span>
+            <button id="refresh-letters-btn" class="ctrl-btn" type="button">[ ↻ Refresh ]</button>
+          </div>
+          <div id="letters-list" class="item-list"></div>
+        </div>
+
+        <!-- TAB C: Replies Inbox & Notifications -->
+        <div id="tab-replies" class="tab-panel">
+          <div class="list-toolbar">
+            <div class="bar-group">
+              <button id="filter-all-btn" class="ctrl-btn active-pill" type="button">All</button>
+              <button id="filter-unread-btn" class="ctrl-btn" type="button">Unread</button>
+            </div>
+            <div class="bar-group">
+              <button id="mark-all-read-btn" class="ctrl-btn" type="button">[ ✓ Mark All Read ]</button>
+              <button id="refresh-replies-btn" class="ctrl-btn" type="button">[ ↻ Refresh ]</button>
+            </div>
+          </div>
+          <div id="replies-list" class="item-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 4: Recipient Stage 1 — Sealed ASCII Envelope
+         =================================================================== -->
+    <section id="envelope-view" class="view hidden" aria-label="Sealed New Year Letter">
+      <div class="envelope-card">
+        <button id="envelope-tap" class="envelope-trigger" type="button" aria-label="Open New Year 2027 letter">
+          <pre class="ascii-pre envelope-ascii" id="envelope-art" aria-hidden="true"></pre>
+        </button>
+
+        <button id="open-btn" class="ascii-btn primary-glow" type="button">
+          [ ✉ Open Letter ]
+        </button>
+
+        <p class="env-hint">tap the envelope to open</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 5: Recipient Stage 2 — Opened New Year 2027 Letter & Reply
+         =================================================================== -->
+    <section id="letter-view" class="view hidden" aria-label="New Year 2027 Greeting Letter">
+      <div class="terminal-frame">
+        <!-- Minimal ASCII Top Controls -->
+        <div class="top-bar">
+          <div class="bar-group">
+            <button id="music-toggle" class="ctrl-btn" type="button" aria-pressed="false">[ ♪ Music: OFF ]</button>
+          </div>
+          <div class="bar-group">
+            <button id="replay-btn" class="ctrl-btn" type="button">[ ↺ Replay ]</button>
+            <button id="close-btn" class="ctrl-btn" type="button">[ ✕ Close ]</button>
+          </div>
+        </div>
+
+        <!-- Glowing ASCII 2027 Centerpiece & Live Countdown -->
+        <div class="year-section">
+          <pre id="year-art" class="ascii-pre year-art" aria-label="ASCII art showing 2027"></pre>
+          <div id="countdown-display" class="countdown-pill" aria-live="polite">Counting down to 2027...</div>
+        </div>
+
+        <!-- Three Interactive Wish Boxes -->
+        <div class="gifts-section">
+          <div id="gift-note" class="gift-note-slot empty" role="status" aria-live="polite">[ tap a wish box below ]</div>
+          <div class="gifts-row">
+            <button class="gift-box" type="button" data-gift="0" aria-label="Open first wish box">
+              <pre><span class="c-gold">   _   _</span>
+<span class="c-gold">  ( )_( )</span>
+<span class="c-ice">┌────</span><span class="c-gold">┼</span><span class="c-ice">────┐</span>
+<span class="c-ice">│    </span><span class="c-gold">│</span><span class="c-ice">    │</span>
+<span class="c-ice">├────</span><span class="c-gold">┼</span><span class="c-ice">────┤</span>
+<span class="c-ice">│    </span><span class="c-gold">│</span><span class="c-ice">    │</span>
+<span class="c-ice">└────</span><span class="c-gold">┴</span><span class="c-ice">────┘</span></pre>
+            </button>
+
+            <button class="gift-box" type="button" data-gift="1" aria-label="Open second wish box">
+              <pre><span class="c-rose">   _   _</span>
+<span class="c-rose">  ( )_( )</span>
+<span class="c-gold">┌────</span><span class="c-rose">┼</span><span class="c-gold">────┐</span>
+<span class="c-gold">│    </span><span class="c-rose">│</span><span class="c-gold">    │</span>
+<span class="c-gold">├────</span><span class="c-rose">┼</span><span class="c-gold">────┤</span>
+<span class="c-gold">│    </span><span class="c-rose">│</span><span class="c-gold">    │</span>
+<span class="c-gold">└────</span><span class="c-rose">┴</span><span class="c-gold">────┘</span></pre>
+            </button>
+
+            <button class="gift-box" type="button" data-gift="2" aria-label="Open third wish box">
+              <pre><span class="c-amber">   _   _</span>
+<span class="c-amber">  ( )_( )</span>
+<span class="c-mint">┌────</span><span class="c-amber">┼</span><span class="c-mint">────┐</span>
+<span class="c-mint">│    </span><span class="c-amber">│</span><span class="c-mint">    │</span>
+<span class="c-mint">├────</span><span class="c-amber">┼</span><span class="c-mint">────┤</span>
+<span class="c-mint">│    </span><span class="c-amber">│</span><span class="c-mint">    │</span>
+<span class="c-mint">└────</span><span class="c-amber">┴</span><span class="c-mint">────┘</span></pre>
+            </button>
+          </div>
+        </div>
+
+        <!-- Framed Letter Content -->
+        <article id="letter-box" class="letter-box" title="Tap to reveal full message">
+          <header class="letter-header">
+            <span id="letter-title" class="letter-title">✦ HAPPY NEW YEAR 2027 ✦</span>
+            <span id="letter-postmark" class="letter-postmark">JAN 2027</span>
+          </header>
+          <div id="letter-content" class="letter-content" aria-live="polite"></div>
+          <div id="skip-hint" class="skip-hint">tap letter to show all</div>
+        </article>
+
+        <!-- Fireworks Action -->
+        <div class="letter-footer-action">
+          <button id="fireworks-btn" class="ascii-btn" type="button">[ ✦ Launch Fireworks ]</button>
+        </div>
+
+        <!-- Reply to Lon Card -->
+        <div id="reply-card" class="reply-card">
+          <div id="reply-card-title" class="reply-card-title">✉ REPLY TO LON</div>
+          <div id="reply-card-sub" class="reply-card-sub">Leave a short note or New Year wish back!</div>
+
+          <form id="reply-form" class="reply-form">
+            <input id="reply-sender-input" class="ascii-input" type="text" maxlength="40" placeholder="Your name (optional)" />
+            <textarea id="reply-message-input" class="ascii-textarea" style="min-height:84px;" maxlength="1000" placeholder="Write your message here..." required></textarea>
+            <div class="action-row" style="justify-content:space-between;">
+              <span id="reply-status" class="helper-note" role="status"></span>
+              <button id="reply-submit-btn" class="ascii-btn" type="submit">[ ✦ Send Reply ]</button>
+            </div>
+          </form>
+
+          <div id="reply-sent-box" class="reply-sent-box" style="display:none;">
+            <div id="reply-sent-title" class="reply-sent-title">✦ Reply sent! Lon will get notified.</div>
+            <div id="reply-sent-preview" class="reply-sent-preview"></div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button id="copy-reply-btn" class="ctrl-btn" type="button" style="display:none;">[ Copy Reply ]</button>
+              <button id="send-another-reply-btn" class="ctrl-btn" type="button">[ + Send another message ]</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================================================================
+         1. Supabase Configuration (Publishable Key — safe for frontend)
+         =================================================================== */
+      const SUPABASE_URL = 'https://iooybhgoqiqfifthtkrp.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_uJs9gpFsN67NBPBul0QF8g_OIX2iDpH';
+      const TARGET_YEAR = 2027;
+      const PIN_SESSION_KEY = 'ny27_admin_unlocked_v1';
+      const PIN_SALT = 'ny27_lon_pin_v1:';
+      const BASE_TITLE = 'New Year 2027 Studio ✦';
+
+      const DEFAULT_WISHES = [
+        '✦ Peace of mind, good health & steady blessings in 2027',
+        '✦ Bold steps, new milestones & bright opportunities ahead',
+        '✦ Genuine laughs, warm company & days worth remembering'
+      ];
+
+      const TEMPLATES = {
+        heartfelt: {
+          recipient: 'Friend',
+          headerTitle: '✦ HAPPY NEW YEAR 2027, FRIEND ✦',
+          postmark: 'JAN 2027',
+          signoffLine: 'With gratitude,',
+          wishes: [
+            '✦ Peace of mind, good health & steady blessings in 2027',
+            '✦ Breakthroughs, brave goals & answered prayers ahead',
+            '✦ Lighter mornings and memories worth keeping forever'
+          ],
+          message:
+            'Happy New Year, friend!\n\n' +
+            'Before 2026 officially wraps up, I just wanted to thank you for being part of this year. Through the busy seasons, quiet moments, and unexpected detours, knowing you were around meant more than you probably realize.\n\n' +
+            'Here is to a gentler, brighter 2027 — filled with good health, real peace of mind, and wins you have been praying for. Take care always!'
+        },
+        love: {
+          recipient: 'My Love',
+          headerTitle: '♥ HAPPY NEW YEAR 2027, MY LOVE ♥',
+          postmark: 'JAN 2027',
+          signoffLine: 'Always yours,',
+          wishes: [
+            '♥ Another full year of choosing each other every day',
+            '✦ More adventures, late-night talks & easy laughs together',
+            '♥ Safe days, gentle seasons & endless warmth in 2027'
+          ],
+          message:
+            'Happy New Year, my love!\n\n' +
+            'Every year feels sweeter when I get to step into it beside you. Thank you for staying patient, loving, and constant through everything 2026 brought our way.\n\n' +
+            'Even after all this time, I never get tired of us — your laugh is still my favorite sound, and having you around still turns ordinary days into my favorite memories. Here is to many more years together!'
+        },
+        barkada: {
+          recipient: 'Burger Seller Group',
+          headerTitle: '✦ HAPPY NEW YEAR 2027, BARKADA ✦',
+          postmark: 'JAN 2027',
+          signoffLine: 'Always grateful,',
+          wishes: [
+            '✦ Mas maraming food trip, tawanan at chismis sa 2027!',
+            '✦ Good health, blessings & solid wins para sa buong tropa',
+            '✦ Walang iwanan — solid samahan all year round!'
+          ],
+          message:
+            'Happy New Year 2027, mga boss at tropa!\n\n' +
+            'Thank you sa buong 2026 — sa walang humpay na kalokohan, updated na chismis, at lahat ng happy moments na nagpapagaan ng araw kahit busy na.\n\n' +
+            'Sana mas dumami pa ang bonding, achievements, at blessings natin ngayong 2027. Ingat lagi, enjoy the celebration, at kita-kits soon!'
+        }
+      };
+
+      const YEAR_ASCII = [
+        '  ██████╗   ██████╗  ██████╗  ███████╗',
+        '  ╚════██╗ ██╔═████╗ ╚════██╗ ╚════██║',
+        '   █████╔╝ ██║██╔██║  █████╔╝     ██╔╝',
+        '  ██╔═══╝  ████╔╝██║ ██╔═══╝     ██╔╝ ',
+        '  ███████╗ ╚██████╔╝ ███████╗   ██║   ',
+        '  ╚══════╝  ╚═════╝  ╚══════╝   ╚═╝   '
+      ].join('\n');
+
+      /* ===================================================================
+         2. Runtime State & URL Params
+         =================================================================== */
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramLetterId = (urlParams.get('letter') || '').trim();
+      const paramTo = (urlParams.get('to') || '').trim();
+      const paramFrom = (urlParams.get('from') || '').trim();
+      const rawHash = window.location.hash ? window.location.hash.slice(1) : '';
+      const hashParams = new URLSearchParams(rawHash);
+      const paramPortableData = (hashParams.get('v') || urlParams.get('v') || '').trim();
+
+      let supabaseClient = null;
+      let dbStatus = 'connecting'; // 'connected' | 'missing_tables' | 'offline'
+      let dbErrorMessage = '';
+      let repliesChannel = null;
+      let lettersChannel = null;
+      let pollTimer = null;
+
+      let lettersList = [];
+      let repliesList = [];
+      let knownReplyIds = new Set();
+      let initialRepliesLoaded = false;
+      let replyFilter = 'all'; // 'all' | 'unread'
+
+      let adminPinHash = null;
+      let activeLetter = null;
+      let currentLetterDocId = '';
+      let isPreviewingFromAdmin = false;
+      let openCountIncrementedForId = '';
+      let lastSavedLetterId = '';
+      let headerManuallyEdited = false;
+      let lastLocalReplyText = '';
+      let bootstrapped = false;
+
+      let typingTimer = null;
+      let isTyping = false;
+      let isOpened = false;
+      let countdownTimer = null;
+
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ===================================================================
+         3. Safe DOM References & Helpers
+         =================================================================== */
+      const $ = (id) => document.getElementById(id);
+
+      const loadingView = $('loading-view');
+      const loadingText = $('loading-text');
+      const loadingSub = $('loading-sub');
+      const notfoundView = $('notfound-view');
+      const notfoundTitleEl = $('notfound-title');
+      const notfoundReasonEl = $('notfound-reason');
+      const pinView = $('pin-view');
+      const pinUnlockForm = $('pin-unlock-form');
+      const pinUnlockInput = $('pin-unlock-input');
+      const pinUnlockError = $('pin-unlock-error');
+      const adminView = $('admin-view');
+      const envelopeView = $('envelope-view');
+      const letterView = $('letter-view');
+
+      const dbStatusBadge = $('db-status-badge');
+      const dbSetupBanner = $('db-setup-banner');
+      const reconnectBtn = $('reconnect-btn');
+      const pinSettingsBtn = $('pin-settings-btn');
+      const lockStudioBtn = $('lock-studio-btn');
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      const lettersCountEl = $('letters-count');
+      const unreadBadgeEl = $('unread-badge');
+
+      const composeForm = $('compose-form');
+      const editingLetterIdInput = $('editing-letter-id');
+      const inpRecipient = $('inp-recipient');
+      const inpSender = $('inp-sender');
+      const inpHeader = $('inp-header');
+      const inpPostmark = $('inp-postmark');
+      const inpMessage = $('inp-message');
+      const inpSignoff = $('inp-signoff');
+      const inpWishes = [$('inp-wish-0'), $('inp-wish-1'), $('inp-wish-2')];
+      const saveLetterBtn = $('save-letter-btn');
+      const livePreviewBtn = $('live-preview-btn');
+      const clearFormBtn = $('clear-form-btn');
+
+      const shareBox = $('share-box');
+      const shareBoxTitle = $('share-box-title');
+      const shareEnvWarning = $('share-env-warning');
+      const shareBaseUrlInput = $('share-base-url-input');
+      const shareUrlInput = $('share-url-input');
+      const copyShareUrlBtn = $('copy-share-url-btn');
+      const copyPortableUrlBtn = $('copy-portable-url-btn');
+      const previewSavedBtn = $('preview-saved-btn');
+      const shareHelperNote = $('share-helper-note');
+
+      const lettersListEl = $('letters-list');
+      const refreshLettersBtn = $('refresh-letters-btn');
+      const repliesListEl = $('replies-list');
+      const refreshRepliesBtn = $('refresh-replies-btn');
+      const filterAllBtn = $('filter-all-btn');
+      const filterUnreadBtn = $('filter-unread-btn');
+      const markAllReadBtn = $('mark-all-read-btn');
+
+      const envelopeArtEl = $('envelope-art');
+      const envelopeTap = $('envelope-tap');
+      const openBtn = $('open-btn');
+      const closeBtn = $('close-btn');
+      const replayBtn = $('replay-btn');
+      const musicToggle = $('music-toggle');
+      const yearArtEl = $('year-art');
+      const countdownDisplay = $('countdown-display');
+      const giftButtons = document.querySelectorAll('.gift-box');
+      const giftNoteEl = $('gift-note');
+      const letterTitleEl = $('letter-title');
+      const letterPostmarkEl = $('letter-postmark');
+      const letterBox = $('letter-box');
+      const letterContentEl = $('letter-content');
+      const skipHintEl = $('skip-hint');
+      const fireworksBtn = $('fireworks-btn');
+
+      const replyCardTitle = $('reply-card-title');
+      const replyCardSub = $('reply-card-sub');
+      const replyForm = $('reply-form');
+      const replySenderInput = $('reply-sender-input');
+      const replyMessageInput = $('reply-message-input');
+      const replyStatusEl = $('reply-status');
+      const replySubmitBtn = $('reply-submit-btn');
+      const replySentBox = $('reply-sent-box');
+      const replySentTitle = $('reply-sent-title');
+      const replySentPreview = $('reply-sent-preview');
+      const copyReplyBtn = $('copy-reply-btn');
+      const sendAnotherReplyBtn = $('send-another-reply-btn');
+
+      const previewBackBar = $('preview-back-bar');
+      const exitPreviewBtn = $('exit-preview-btn');
+      const sparkleLayer = $('sparkle-layer');
+      const fireworksCanvas = $('fireworks-canvas');
+      const toastStack = $('toast-stack');
+
+      const modalOverlay = $('modal-overlay');
+      const modalTitleEl = $('modal-title');
+      const modalDescEl = $('modal-desc');
+      const modalFieldsEl = $('modal-fields');
+      const modalErrorEl = $('modal-error');
+      const modalActionsEl = $('modal-actions');
+
+      function on(el, eventName, handler) {
+        if (el && typeof el.addEventListener === 'function') {
+          el.addEventListener(eventName, handler);
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function padRight(str, width) {
+        const clean = String(str || '').toUpperCase().slice(0, width);
+        return clean + ' '.repeat(Math.max(0, width - clean.length));
+      }
+
+      function padLeft(str, width) {
+        const clean = String(str || '').toUpperCase().slice(0, width);
+        return ' '.repeat(Math.max(0, width - clean.length)) + clean;
+      }
+
+      function setView(viewId) {
+        const views = [loadingView, notfoundView, pinView, adminView, envelopeView, letterView];
+        views.forEach((v) => {
+          if (!v) return;
+          if (v.id === viewId) {
+            v.classList.remove('hidden');
+            v.classList.add('active');
+          } else {
+            v.classList.remove('active');
+            v.classList.add('hidden');
+          }
+        });
+      }
+
+      function showToast(text, opts = {}) {
+        if (!toastStack) return;
+        const el = document.createElement('div');
+        el.className = 'toast-msg' + (opts.type ? ` ${opts.type}` : '');
+        el.textContent = text;
+        toastStack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.3s ease';
+          setTimeout(() => {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 320);
+        }, opts.duration || 4200);
+      }
+
+      // Reliable iFrame-compatible clipboard copy using document.execCommand('copy')
+      function copyTextToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function formatTimeAgo(dateInput) {
+        const ms = typeof dateInput === 'number' ? dateInput : Date.parse(dateInput || '');
+        if (!Number.isFinite(ms)) return '';
+        const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+        if (diffSec < 60) return 'just now';
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h ago`;
+        const d = new Date(ms);
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function generateLetterId() {
+        const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        let out = 'ny27_';
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+          const arr = new Uint8Array(10);
+          window.crypto.getRandomValues(arr);
+          for (let i = 0; i < arr.length; i++) {
+            out += alphabet[arr[i] % alphabet.length];
+          }
+          return out;
+        }
+        for (let i = 0; i < 10; i++) {
+          out += alphabet[Math.floor(Math.random() * alphabet.length)];
+        }
+        return out;
+      }
+
+      async function hashPin(pin) {
+        const raw = PIN_SALT + String(pin || '');
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const data = new TextEncoder().encode(raw);
+            const buf = await window.crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(buf))
+              .map((b) => b.toString(16).padStart(2, '0'))
+              .join('');
+          }
+        } catch (err) {
+          // Fallback below for non-secure origins
+        }
+        let h = 2166136261;
+        for (let i = 0; i < raw.length; i++) {
+          h ^= raw.charCodeAt(i);
+          h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+        }
+        return 'fnv_' + (h >>> 0).toString(16);
+      }
+
+      function safeSessionGet(key) {
+        try { return window.sessionStorage.getItem(key); } catch (err) { return null; }
+      }
+
+      function safeSessionSet(key, val) {
+        try { window.sessionStorage.setItem(key, val); } catch (err) {}
+      }
+
+      function safeSessionRemove(key) {
+        try { window.sessionStorage.removeItem(key); } catch (err) {}
+      }
+
+      /* ===================================================================
+         4. Custom ASCII Modal Helpers (Replaces alert/confirm/prompt)
+         =================================================================== */
+      function closeModal() {
+        if (!modalOverlay) return;
+        modalOverlay.classList.remove('show');
+        modalFieldsEl.innerHTML = '';
+        modalActionsEl.innerHTML = '';
+        modalErrorEl.textContent = '';
+      }
+
+      function openConfirmModal({ title, description, confirmLabel = '[ Delete ]', onConfirm }) {
+        modalTitleEl.textContent = title;
+        modalDescEl.textContent = description;
+        modalFieldsEl.innerHTML = '';
+        modalErrorEl.textContent = '';
+        modalActionsEl.innerHTML = '';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'ctrl-btn';
+        cancelBtn.textContent = '[ Cancel ]';
+        on(cancelBtn, 'click', closeModal);
+
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = 'ascii-btn danger';
+        okBtn.textContent = confirmLabel;
+        on(okBtn, 'click', async () => {
+          okBtn.disabled = true;
+          try {
+            await onConfirm();
+            closeModal();
+          } catch (err) {
+            modalErrorEl.textContent = err.message || 'Action failed.';
+            okBtn.disabled = false;
+          }
+        });
+
+        modalActionsEl.appendChild(cancelBtn);
+        modalActionsEl.appendChild(okBtn);
+        modalOverlay.classList.add('show');
+      }
+
+      function openPinModal() {
+        const hasPin = Boolean(adminPinHash);
+        modalTitleEl.textContent = hasPin ? '[ 🔒 Manage Admin PIN ]' : '[ 🔓 Set Admin PIN ]';
+        modalDescEl.textContent = hasPin
+          ? 'Enter your current PIN to change or remove the Studio lock.'
+          : 'Add a lightweight PIN lock to keep casual visitors out of your Studio UI.';
+        modalFieldsEl.innerHTML = '';
+        modalErrorEl.textContent = '';
+        modalActionsEl.innerHTML = '';
+
+        let currentInput = null;
+        if (hasPin) {
+          currentInput = document.createElement('input');
+          currentInput.type = 'password';
+          currentInput.inputMode = 'numeric';
+          currentInput.className = 'ascii-input';
+          currentInput.placeholder = 'Current PIN';
+          modalFieldsEl.appendChild(currentInput);
+        }
+
+        const newInput = document.createElement('input');
+        newInput.type = 'password';
+        newInput.inputMode = 'numeric';
+        newInput.className = 'ascii-input';
+        newInput.placeholder = hasPin ? 'New PIN (4–12 chars)' : 'Choose PIN (4–12 chars)';
+        modalFieldsEl.appendChild(newInput);
+
+        const confirmInput = document.createElement('input');
+        confirmInput.type = 'password';
+        confirmInput.inputMode = 'numeric';
+        confirmInput.className = 'ascii-input';
+        confirmInput.placeholder = 'Confirm new PIN';
+        modalFieldsEl.appendChild(confirmInput);
+
+        if (hasPin) {
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'ascii-btn danger';
+          removeBtn.textContent = '[ Remove PIN ]';
+          on(removeBtn, 'click', async () => {
+            modalErrorEl.textContent = '';
+            const cur = currentInput.value.trim();
+            if (!cur) { modalErrorEl.textContent = 'Enter your current PIN first.'; return; }
+            const curHash = await hashPin(cur);
+            if (curHash !== adminPinHash) { modalErrorEl.textContent = 'Current PIN is incorrect.'; return; }
+            removeBtn.disabled = true;
+            try {
+              await removeAdminPin();
+              closeModal();
+              showToast('Admin PIN removed.');
+            } catch (err) {
+              modalErrorEl.textContent = err.message || 'Could not remove PIN.';
+              removeBtn.disabled = false;
+            }
+          });
+          modalActionsEl.appendChild(removeBtn);
+        }
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'ctrl-btn';
+        cancelBtn.textContent = '[ Cancel ]';
+        on(cancelBtn, 'click', closeModal);
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'ascii-btn';
+        saveBtn.textContent = '[ Save PIN ]';
+        on(saveBtn, 'click', async () => {
+          modalErrorEl.textContent = '';
+          if (hasPin) {
+            const cur = currentInput.value.trim();
+            if (!cur) { modalErrorEl.textContent = 'Enter your current PIN.'; return; }
+            if ((await hashPin(cur)) !== adminPinHash) {
+              modalErrorEl.textContent = 'Current PIN is incorrect.';
+              return;
+            }
+          }
+          const next = newInput.value.trim();
+          const conf = confirmInput.value.trim();
+          if (next.length < 4 || next.length > 12) {
+            modalErrorEl.textContent = 'PIN must be 4 to 12 characters.';
+            return;
+          }
+          if (next !== conf) {
+            modalErrorEl.textContent = 'PIN confirmation does not match.';
+            return;
+          }
+          saveBtn.disabled = true;
+          try {
+            await saveAdminPin(await hashPin(next));
+            safeSessionSet(PIN_SESSION_KEY, '1');
+            closeModal();
+            showToast('Admin PIN saved!');
+          } catch (err) {
+            modalErrorEl.textContent = err.message || 'Could not save PIN.';
+            saveBtn.disabled = false;
+          }
+        });
+
+        modalActionsEl.appendChild(cancelBtn);
+        modalActionsEl.appendChild(saveBtn);
+        modalOverlay.classList.add('show');
+        (currentInput || newInput).focus();
+      }
+
+      on(modalOverlay, 'click', (e) => {
+        if (e.target === modalOverlay) closeModal();
+      });
+
+      /* ===================================================================
+         5. Portable Payload Encoding / Decoding & Share URL Helpers
+         =================================================================== */
+      function getShareBaseUrl() {
+        const custom = shareBaseUrlInput ? shareBaseUrlInput.value.trim() : '';
+        const raw = custom || window.location.href;
+        return raw.split('?')[0].split('#')[0];
+      }
+
+      function isLocalOrPreviewUrl(urlStr) {
+        const lower = String(urlStr || '').toLowerCase();
+        return (
+          lower.startsWith('blob:') ||
+          lower.startsWith('data:') ||
+          lower.startsWith('about:') ||
+          lower.startsWith('file:') ||
+          lower.includes('srcdoc') ||
+          lower.includes('usercontent.goog')
+        );
+      }
+
+      function encodeLetterPayload(data) {
+        try {
+          const compact = {
+            i: data.id || '',
+            r: data.recipient || 'You',
+            s: data.sender || 'Lon',
+            h: data.headerTitle || '',
+            m: data.postmark || `JAN ${TARGET_YEAR}`,
+            g: data.signoffLine || 'With gratitude,',
+            p: Array.isArray(data.paragraphs) ? data.paragraphs : [],
+            w: Array.isArray(data.wishes) ? data.wishes : DEFAULT_WISHES
+          };
+          const bytes = new TextEncoder().encode(JSON.stringify(compact));
+          let binary = '';
+          for (let i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+          }
+          return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function decodeLetterPayload(encoded) {
+        try {
+          if (!encoded) return null;
+          let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const binary = atob(b64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          const compact = JSON.parse(new TextDecoder().decode(bytes));
+          if (!compact || (!compact.r && !compact.p)) return null;
+          const recipient = compact.r || 'You';
+          return {
+            id: compact.i || '',
+            recipient,
+            sender: compact.s || 'Lon',
+            headerTitle: compact.h || `✦ HAPPY NEW YEAR ${TARGET_YEAR}, ${recipient.toUpperCase()} ✦`,
+            postmark: compact.m || `JAN ${TARGET_YEAR}`,
+            signoffLine: compact.g || 'With gratitude,',
+            paragraphs: Array.isArray(compact.p) ? compact.p : [],
+            wishes: Array.isArray(compact.w) && compact.w.length ? compact.w : [...DEFAULT_WISHES],
+            openCount: 0
+          };
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function buildShareUrl(letterId) {
+        return `${getShareBaseUrl()}?letter=${encodeURIComponent(letterId)}`;
+      }
+
+      function buildPortableUrl(letter) {
+        const cleanBase = getShareBaseUrl();
+        const encoded = encodeLetterPayload(letter);
+        const query = letter.id && dbStatus === 'connected' ? `?letter=${encodeURIComponent(letter.id)}` : '';
+        return encoded ? `${cleanBase}${query}#v=${encoded}` : buildShareUrl(letter.id || 'letter');
+      }
+
+      function showNotFound(title, reason) {
+        if (notfoundTitleEl) notfoundTitleEl.textContent = title;
+        if (notfoundReasonEl) notfoundReasonEl.textContent = reason;
+        setView('notfound-view');
+      }
+
+      /* ===================================================================
+         6. Supabase Client, Schema Mapping & Realtime Subscriptions
+         =================================================================== */
+      function rowToLetter(row) {
+        return {
+          id: row.id,
+          recipient: row.recipient || 'You',
+          sender: row.sender || 'Lon',
+          headerTitle: row.header_title || `✦ HAPPY NEW YEAR ${TARGET_YEAR}, ${(row.recipient || 'YOU').toUpperCase()} ✦`,
+          postmark: row.postmark || `JAN ${TARGET_YEAR}`,
+          signoffLine: row.signoff_line || 'With gratitude,',
+          paragraphs: Array.isArray(row.paragraphs) ? row.paragraphs : [],
+          wishes: Array.isArray(row.wishes) && row.wishes.length ? row.wishes : [...DEFAULT_WISHES],
+          openCount: Number(row.open_count || 0),
+          createdAt: row.created_at,
+          updatedAt: row.updated_at
+        };
+      }
+
+      function letterToRow(payload, id) {
+        return {
+          id,
+          recipient: payload.recipient,
+          sender: payload.sender,
+          header_title: payload.headerTitle,
+          postmark: payload.postmark,
+          signoff_line: payload.signoffLine,
+          paragraphs: payload.paragraphs,
+          wishes: payload.wishes
+        };
+      }
+
+      function rowToReply(row) {
+        return {
+          id: row.id,
+          letterId: row.letter_id || '',
+          letterRecipient: row.letter_recipient || 'Guest',
+          senderName: row.sender_name || 'Someone',
+          message: row.message || '',
+          read: Boolean(row.is_read),
+          createdAt: row.created_at
+        };
+      }
+
+      function isMissingTableError(error) {
+        if (!error) return false;
+        const code = String(error.code || '');
+        const msg = String(error.message || '');
+        return (
+          code === '42P01' ||
+          code === 'PGRST205' ||
+          /relation .* does not exist|could not find the table|schema cache/i.test(msg)
+        );
+      }
+
+      function updateDbStatusUI() {
+        if (!dbStatusBadge) return;
+        dbStatusBadge.className = 'db-badge';
+
+        if (dbStatus === 'connected') {
+          dbStatusBadge.classList.add('connected');
+          dbStatusBadge.textContent = '● Supabase Connected';
+          if (reconnectBtn) reconnectBtn.style.display = 'none';
+          if (dbSetupBanner) dbSetupBanner.classList.remove('show');
+        } else if (dbStatus === 'missing_tables') {
+          dbStatusBadge.classList.add('missing_tables');
+          dbStatusBadge.textContent = '● Setup Needed';
+          if (reconnectBtn) reconnectBtn.style.display = 'inline-flex';
+          if (dbSetupBanner) {
+            dbSetupBanner.textContent =
+              '⚠ Connected to Supabase, but the database tables (letters, replies, admin_settings) were not found yet. Open your Supabase Dashboard → SQL Editor → paste and run supabase_setup.sql, then click [ ↻ Reconnect ]. Until then, you can still use [ Copy Portable ].';
+            dbSetupBanner.classList.add('show');
+          }
+        } else {
+          dbStatusBadge.classList.add('offline');
+          dbStatusBadge.textContent = '● Offline / Portable Mode';
+          if (reconnectBtn) reconnectBtn.style.display = 'inline-flex';
+          if (dbSetupBanner) {
+            dbSetupBanner.textContent =
+              `⚠ Could not reach Supabase (${dbErrorMessage || 'network or library unavailable'}). Letters can still be shared with [ Copy Portable ], and live cloud replies will resume once reconnected.`;
+            dbSetupBanner.classList.add('show');
+          }
+        }
+
+        updatePinButtonsUI();
+      }
+
+      function updatePinButtonsUI() {
+        if (pinSettingsBtn) {
+          pinSettingsBtn.textContent = adminPinHash ? '[ 🔒 Change PIN ]' : '[ 🔓 Set PIN ]';
+          pinSettingsBtn.style.display = dbStatus === 'connected' ? 'inline-flex' : 'none';
+        }
+        if (lockStudioBtn) {
+          lockStudioBtn.style.display = adminPinHash && dbStatus === 'connected' ? 'inline-flex' : 'none';
+        }
+      }
+
+      async function initSupabase() {
+        try {
+          if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+            dbStatus = 'offline';
+            dbErrorMessage = 'Supabase JS CDN failed to load';
+            updateDbStatusUI();
+            return false;
+          }
+
+          if (!supabaseClient) {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+              auth: {
+                persistSession: false,
+                autoRefreshToken: false,
+                detectSessionInUrl: false
+              }
+            });
+          }
+
+          const { error } = await supabaseClient.from('letters').select('id').limit(1);
+          if (error) {
+            if (isMissingTableError(error)) {
+              dbStatus = 'missing_tables';
+              dbErrorMessage = error.message || '';
+            } else {
+              dbStatus = 'offline';
+              dbErrorMessage = error.message || 'Connection error';
+            }
+            updateDbStatusUI();
+            return false;
+          }
+
+          dbStatus = 'connected';
+          dbErrorMessage = '';
+          updateDbStatusUI();
+          return true;
+        } catch (err) {
+          dbStatus = 'offline';
+          dbErrorMessage = err.message || 'Unexpected error';
+          updateDbStatusUI();
+          return false;
+        }
+      }
+
+      async function fetchAdminPin() {
+        if (dbStatus !== 'connected' || !supabaseClient) return null;
+        try {
+          const { data, error } = await supabaseClient
+            .from('admin_settings')
+            .select('value')
+            .eq('key', 'admin_pin')
+            .maybeSingle();
+          if (error || !data || !data.value) return null;
+          return data.value.hash || null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function saveAdminPin(hash) {
+        if (dbStatus !== 'connected' || !supabaseClient) {
+          throw new Error('Connect Supabase first to save a PIN.');
+        }
+        const { error } = await supabaseClient
+          .from('admin_settings')
+          .upsert({ key: 'admin_pin', value: { hash } }, { onConflict: 'key' });
+        if (error) throw new Error(error.message || 'Failed to save PIN.');
+        adminPinHash = hash;
+        updatePinButtonsUI();
+      }
+
+      async function removeAdminPin() {
+        if (dbStatus !== 'connected' || !supabaseClient) {
+          throw new Error('Connect Supabase first to remove the PIN.');
+        }
+        const { error } = await supabaseClient
+          .from('admin_settings')
+          .delete()
+          .eq('key', 'admin_pin');
+        if (error) throw new Error(error.message || 'Failed to remove PIN.');
+        adminPinHash = null;
+        safeSessionRemove(PIN_SESSION_KEY);
+        updatePinButtonsUI();
+      }
+
+      async function fetchLetters(silent = false) {
+        if (dbStatus !== 'connected' || !supabaseClient) return;
+        try {
+          const { data, error } = await supabaseClient
+            .from('letters')
+            .select('*')
+            .order('created_at', { ascending: false });
+          if (error) {
+            if (!silent) showToast(`Failed to load letters: ${error.message}`, { type: 'error' });
+            return;
+          }
+          lettersList = (data || []).map(rowToLetter);
+          renderLettersList();
+        } catch (err) {
+          if (!silent) showToast('Could not fetch letters.', { type: 'error' });
+        }
+      }
+
+      async function fetchReplies(silent = false) {
+        if (dbStatus !== 'connected' || !supabaseClient) return;
+        try {
+          const { data, error } = await supabaseClient
+            .from('replies')
+            .select('*')
+            .order('created_at', { ascending: false });
+          if (error) {
+            if (!silent) showToast(`Failed to load replies: ${error.message}`, { type: 'error' });
+            return;
+          }
+          const incoming = (data || []).map(rowToReply);
+          let newlyArrived = [];
+
+          if (initialRepliesLoaded) {
+            newlyArrived = incoming.filter((r) => !knownReplyIds.has(r.id) && !r.read);
+          }
+
+          knownReplyIds = new Set(incoming.map((r) => r.id));
+          initialRepliesLoaded = true;
+          repliesList = incoming;
+          renderRepliesList();
+
+          if (newlyArrived.length > 0) {
+            handleNewReplyAlert(newlyArrived[0], newlyArrived.length);
+          }
+        } catch (err) {
+          if (!silent) showToast('Could not fetch replies.', { type: 'error' });
+        }
+      }
+
+      function handleNewReplyAlert(latestReply, count = 1) {
+        const preview = latestReply.message.length > 60
+          ? latestReply.message.slice(0, 60) + '…'
+          : latestReply.message;
+        showToast(
+          count > 1
+            ? `✦ ${count} new replies arrived! Latest from ${latestReply.senderName}: "${preview}"`
+            : `✦ New reply from ${latestReply.senderName} (${latestReply.letterRecipient}): "${preview}"`,
+          { type: 'reply', duration: 6000 }
+        );
+        playNotificationChime();
+      }
+
+      function cleanupSubscriptions() {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+        if (supabaseClient) {
+          if (repliesChannel) {
+            try { supabaseClient.removeChannel(repliesChannel); } catch (err) {}
+            repliesChannel = null;
+          }
+          if (lettersChannel) {
+            try { supabaseClient.removeChannel(lettersChannel); } catch (err) {}
+            lettersChannel = null;
+          }
+        }
+      }
+
+      function startAdminRealtime() {
+        cleanupSubscriptions();
+        if (dbStatus !== 'connected' || !supabaseClient) return;
+
+        // Live replies notifications
+        repliesChannel = supabaseClient
+          .channel('ny27-replies-feed')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'replies' },
+            (payload) => {
+              if (payload.eventType === 'INSERT' && payload.new) {
+                const reply = rowToReply(payload.new);
+                if (!knownReplyIds.has(reply.id)) {
+                  knownReplyIds.add(reply.id);
+                  repliesList = [reply, ...repliesList.filter((r) => r.id !== reply.id)];
+                  renderRepliesList();
+                  if (initialRepliesLoaded && !reply.read) {
+                    handleNewReplyAlert(reply, 1);
+                  }
+                }
+              } else if (payload.eventType === 'UPDATE' && payload.new) {
+                const reply = rowToReply(payload.new);
+                repliesList = repliesList.map((r) => (r.id === reply.id ? reply : r));
+                renderRepliesList();
+              } else if (payload.eventType === 'DELETE' && payload.old) {
+                repliesList = repliesList.filter((r) => r.id !== payload.old.id);
+                knownReplyIds.delete(payload.old.id);
+                renderRepliesList();
+              }
+            }
+          )
+          .subscribe();
+
+        // Live open-count updates on saved letters
+        lettersChannel = supabaseClient
+          .channel('ny27-letters-feed')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'letters' },
+            (payload) => {
+              if (payload.eventType === 'INSERT' && payload.new) {
+                const l = rowToLetter(payload.new);
+                lettersList = [l, ...lettersList.filter((x) => x.id !== l.id)];
+                renderLettersList();
+              } else if (payload.eventType === 'UPDATE' && payload.new) {
+                const l = rowToLetter(payload.new);
+                lettersList = lettersList.map((x) => (x.id === l.id ? l : x));
+                renderLettersList();
+              } else if (payload.eventType === 'DELETE' && payload.old) {
+                lettersList = lettersList.filter((x) => x.id !== payload.old.id);
+                renderLettersList();
+              }
+            }
+          )
+          .subscribe();
+
+        // Gentle background poll backup in case Realtime websocket drops or is disabled
+        pollTimer = setInterval(() => {
+          if (adminView && adminView.classList.contains('active') && !document.hidden) {
+            fetchReplies(true);
+            fetchLetters(true);
+          }
+        }, 25000);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && dbStatus === 'connected' && adminView && adminView.classList.contains('active')) {
+          fetchReplies(true);
+          fetchLetters(true);
+        }
+      });
+
+      /* ===================================================================
+         7. Pure Web Audio API Music Box ("Auld Lang Syne") & SFX
+         =================================================================== */
+      let audioCtx = null;
+      let musicPlaying = false;
+      let musicTimer = null;
+      let noteIndex = 0;
+
+      const NOTE = {
+        REST: 0,
+        C4: 261.63,
+        D4: 293.66,
+        E4: 329.63,
+        F4: 349.23,
+        G4: 392.00,
+        A4: 440.00,
+        AS4: 466.16,
+        C5: 523.25,
+        D5: 587.33,
+        F5: 698.46,
+        G5: 783.99
+      };
+
+      // Gentle music-box arrangement of "Auld Lang Syne"
+      const MELODY = [
+        [NOTE.C4, 1], [NOTE.F4, 1.5], [NOTE.F4, 0.5], [NOTE.F4, 1], [NOTE.A4, 1],
+        [NOTE.G4, 1.5], [NOTE.F4, 0.5], [NOTE.G4, 1], [NOTE.A4, 1],
+        [NOTE.F4, 1.5], [NOTE.F4, 0.5], [NOTE.A4, 1], [NOTE.C5, 1],
+        [NOTE.D5, 3], [NOTE.D5, 1],
+        [NOTE.C5, 1.5], [NOTE.A4, 0.5], [NOTE.A4, 1], [NOTE.F4, 1],
+        [NOTE.G4, 1.5], [NOTE.F4, 0.5], [NOTE.G4, 1], [NOTE.A4, 1],
+        [NOTE.F4, 1.5], [NOTE.D4, 0.5], [NOTE.D4, 1], [NOTE.C4, 1],
+        [NOTE.F4, 3], [NOTE.REST, 1]
+      ];
+
+      function initAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            audioCtx = new AudioCtx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration = 0.55, volume = 0.04, type = 'sine') {
+        try {
+          const ctx = initAudio();
+          if (!ctx || freq <= 0) return;
+
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const oscOver = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const gainOver = ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          oscOver.type = 'triangle';
+          oscOver.frequency.setValueAtTime(freq * 2, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          gainOver.gain.setValueAtTime(0.0001, now);
+          gainOver.gain.linearRampToValueAtTime(volume * 0.2, now + 0.015);
+          gainOver.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.55);
+
+          osc.connect(gain);
+          oscOver.connect(gainOver);
+          gain.connect(ctx.destination);
+          gainOver.connect(ctx.destination);
+
+          osc.start(now);
+          oscOver.start(now);
+          osc.stop(now + duration + 0.04);
+          oscOver.stop(now + duration + 0.04);
+        } catch (err) {
+          // Audio blocked or unavailable — silently keep UI working
+        }
+      }
+
+      function playOpenSound() {
+        [NOTE.F4, NOTE.A4, NOTE.C5, NOTE.F5].forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.8, 0.036, 'sine'), idx * 65);
+        });
+      }
+
+      function playGiftChime() {
+        playTone(NOTE.C5, 0.45, 0.04, 'sine');
+        setTimeout(() => playTone(NOTE.D5, 0.55, 0.038, 'sine'), 80);
+        setTimeout(() => playTone(NOTE.F5, 0.7, 0.034, 'triangle'), 160);
+      }
+
+      function playCelebrationChord() {
+        [NOTE.F4, NOTE.A4, NOTE.C5, NOTE.D5, NOTE.F5, NOTE.G5].forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.85, 0.028, 'sine'), idx * 55);
+        });
+      }
+
+      function playNotificationChime() {
+        playTone(NOTE.C5, 0.35, 0.038, 'sine');
+        setTimeout(() => playTone(NOTE.F5, 0.55, 0.038, 'triangle'), 110);
+      }
+
+      function scheduleNextNote() {
+        if (!musicPlaying) return;
+        const [freq, beats] = MELODY[noteIndex];
+        const beatMs = 470;
+        if (freq > 0) {
+          playTone(freq, (beats * beatMs) / 1000 * 1.45, 0.03, 'sine');
+        }
+        noteIndex = (noteIndex + 1) % MELODY.length;
+        musicTimer = setTimeout(scheduleNextNote, beats * beatMs);
+      }
+
+      function setMusicState(onState) {
+        musicPlaying = onState;
+        if (musicTimer) {
+          clearTimeout(musicTimer);
+          musicTimer = null;
+        }
+        if (onState) {
+          initAudio();
+          musicToggle.textContent = '[ ♪ Music: ON ]';
+          musicToggle.classList.add('music-on');
+          musicToggle.setAttribute('aria-pressed', 'true');
+          scheduleNextNote();
+        } else {
+          musicToggle.textContent = '[ ♪ Music: OFF ]';
+          musicToggle.classList.remove('music-on');
+          musicToggle.setAttribute('aria-pressed', 'false');
+        }
+      }
+
+      /* ===================================================================
+         8. Fireworks Canvas & Sparkle Bursts
+         =================================================================== */
+      let fireworksApi = { launchSalvo: () => {} };
+
+      function initFireworks() {
+        if (!fireworksCanvas) return;
+        const ctx = fireworksCanvas.getContext('2d');
+        if (!ctx) return;
+
+        let width = 0;
+        let height = 0;
+        let stars = [];
+        let rockets = [];
+        let particles = [];
+        const palette = ['#ffd66b', '#fff0b8', '#9ae3ff', '#ff7b9c', '#ffae52', '#6ee7b7'];
+        const glyphs = ['*', '✦', '✧', '+', '·'];
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          fireworksCanvas.width = Math.floor(width * dpr);
+          fireworksCanvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const starCount = Math.min(60, Math.max(24, Math.floor((width * height) / 22000)));
+          stars = Array.from({ length: starCount }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 0.7 + Math.random() * 1.4,
+            alpha: 0.25 + Math.random() * 0.55,
+            phase: Math.random() * Math.PI * 2
+          }));
+        }
+
+        function spawnRocket(targetX, targetY) {
+          if (prefersReducedMotion) return;
+          rockets.push({
+            x: targetX != null ? targetX : width * (0.14 + Math.random() * 0.72),
+            y: height + 10,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: -(7.2 + Math.random() * 3.0),
+            targetY: targetY != null ? targetY : height * (0.16 + Math.random() * 0.34),
+            color: palette[Math.floor(Math.random() * palette.length)]
+          });
+        }
+
+        function explode(x, y, color) {
+          const count = 22 + Math.floor(Math.random() * 12);
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+            const speed = 1.6 + Math.random() * 3.4;
+            particles.push({
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              alpha: 1,
+              decay: 0.014 + Math.random() * 0.014,
+              color: Math.random() > 0.25 ? color : palette[Math.floor(Math.random() * palette.length)],
+              glyph: glyphs[Math.floor(Math.random() * glyphs.length)],
+              size: 10 + Math.random() * 6
+            });
+          }
+        }
+
+        fireworksApi.launchSalvo = (count = 3) => {
+          if (prefersReducedMotion) return;
+          for (let i = 0; i < count; i++) {
+            setTimeout(() => spawnRocket(), i * 240);
+          }
+        };
+
+        let lastAuto = performance.now();
+        function frame(now) {
+          ctx.clearRect(0, 0, width, height);
+
+          // Twinkling night sky stardust
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            if (!prefersReducedMotion) s.phase += 0.018;
+            const a = s.alpha * (0.65 + Math.sin(s.phase) * 0.35);
+            ctx.fillStyle = `rgba(247, 240, 225, ${a.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (!prefersReducedMotion) {
+            if (now - lastAuto > 4200 && rockets.length < 2) {
+              spawnRocket();
+              lastAuto = now + Math.random() * 1600;
+            }
+
+            // Update rockets
+            for (let i = rockets.length - 1; i >= 0; i--) {
+              const r = rockets[i];
+              r.x += r.vx;
+              r.y += r.vy;
+              r.vy += 0.06;
+
+              ctx.font = '13px monospace';
+              ctx.fillStyle = r.color;
+              ctx.fillText('│', r.x, r.y);
+
+              if (r.y <= r.targetY || r.vy >= -0.6) {
+                explode(r.x, r.y, r.color);
+                rockets.splice(i, 1);
+              }
+            }
+
+            // Update burst particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+              const p = particles[i];
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vx *= 0.985;
+              p.vy = p.vy * 0.985 + 0.045;
+              p.alpha -= p.decay;
+
+              if (p.alpha <= 0) {
+                particles.splice(i, 1);
+                continue;
+              }
+              ctx.font = `${p.size}px 'JetBrains Mono', monospace`;
+              ctx.fillStyle = p.color;
+              ctx.globalAlpha = Math.max(0, p.alpha);
+              ctx.fillText(p.glyph, p.x, p.y);
+              ctx.globalAlpha = 1;
+            }
+
+            requestAnimationFrame(frame);
+          }
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        frame(performance.now());
+      }
+
+      function spawnSparkles(originX, originY, count = 24) {
+        if (!sparkleLayer) return;
+        const chars = ['*', '✦', '✧', '+'];
+        const colors = ['#ffd66b', '#fff0b8', '#9ae3ff', '#ff7b9c', '#6ee7b7'];
+
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          el.className = 'sparkle-particle';
+          el.textContent = chars[Math.floor(Math.random() * chars.length)];
+          el.style.color = colors[Math.floor(Math.random() * colors.length)];
+          el.style.fontSize = `${12 + Math.random() * 14}px`;
+          el.style.left = `${originX}px`;
+          el.style.top = `${originY}px`;
+
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 55 + Math.random() * 150;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist - 40;
+          const rot = (Math.random() - 0.5) * 260;
+          const dur = 0.85 + Math.random() * 0.75;
+
+          el.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+          el.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+          el.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
+          el.style.setProperty('--dur', `${dur.toFixed(2)}s`);
+
+          sparkleLayer.appendChild(el);
+          setTimeout(() => {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, dur * 1000 + 80);
+        }
+      }
+
+      /* ===================================================================
+         9. Recipient Letter Rendering, Countdown & Typewriter
+         =================================================================== */
+      function renderEnvelope() {
+        if (!envelopeArtEl || !activeLetter) return;
+        const toField = escapeHtml(padRight(activeLetter.recipient || 'YOU', 27));
+        const fromField = escapeHtml(padRight(activeLetter.sender || 'LON', 16));
+        const postField = escapeHtml(padLeft(activeLetter.postmark || `JAN ${TARGET_YEAR}`, 8));
+
+        // Every inner line is strictly 37 characters wide between ║ and ║
+        const lines = [
+          `<span class="c-gold twinkle" data-tw>*</span>           <span class="c-ice twinkle" data-tw>✦</span>                  <span class="c-gold twinkle" data-tw>+</span>`,
+          `  <span class="c-cream">╔═════════════════════════════════════╗</span>`,
+          `  <span class="c-cream">║</span> <span class="c-dim">╲</span>                             <span class="c-gold">┌───┐</span> <span class="c-cream">║</span>`,
+          `  <span class="c-cream">║</span>   <span class="c-dim">╲</span>        <span class="c-rose">✦</span>  <span class="c-ice">°</span>  <span class="c-amber">✦</span>            <span class="c-gold">│</span><span class="c-cream">27 </span><span class="c-gold">│</span> <span class="c-cream">║</span>`,
+          `  <span class="c-cream">║</span>     <span class="c-dim">╲_____________________╱</span>   <span class="c-gold">└───┘</span> <span class="c-cream">║</span>`,
+          `  <span class="c-cream">║</span>                                     <span class="c-cream">║</span>`,
+          `  <span class="c-cream">║</span>    <span class="c-dim">TO:</span>   <span class="c-gold">${toField}</span><span class="c-cream">║</span>`,
+          `  <span class="c-cream">║</span>    <span class="c-dim">FROM:</span> <span class="c-mint">${fromField}</span><span class="c-ice">${postField}</span>   <span class="c-cream">║</span>`,
+          `  <span class="c-cream">║</span>                                     <span class="c-cream">║</span>`,
+          `  <span class="c-cream">╚═════════════════════════════════════╝</span>`,
+          `       <span class="c-ice twinkle" data-tw>·</span>              <span class="c-gold twinkle" data-tw>✧</span>            <span class="c-rose twinkle" data-tw>*</span>`
+        ];
+        envelopeArtEl.innerHTML = lines.join('\n');
+      }
+
+      function updateCountdown() {
+        if (!countdownDisplay) return;
+        const target = new Date(TARGET_YEAR, 0, 1, 0, 0, 0).getTime();
+        const diff = target - Date.now();
+        if (diff <= 0) {
+          countdownDisplay.textContent = `✦ WELCOME TO ${TARGET_YEAR}! ✦`;
+          countdownDisplay.classList.add('celebrate');
+          return;
+        }
+        countdownDisplay.classList.remove('celebrate');
+        const days = Math.floor(diff / 86400000);
+        const hrs = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        const pad2 = (n) => String(n).padStart(2, '0');
+        countdownDisplay.textContent = `✦ ${days}d : ${pad2(hrs)}h : ${pad2(mins)}m : ${pad2(secs)}s until ${TARGET_YEAR} ✦`;
+      }
+
+      function startCountdown() {
+        if (countdownTimer) clearInterval(countdownTimer);
+        updateCountdown();
+        countdownTimer = setInterval(updateCountdown, 1000);
+      }
+
+      function buildLetterSegments(letter) {
+        const paras = Array.isArray(letter.paragraphs) && letter.paragraphs.length
+          ? letter.paragraphs
+          : [`Happy New Year ${TARGET_YEAR}, ${letter.recipient}!`];
+        return [
+          ...paras.map((text) => ({ type: 'p', text: String(text) })),
+          {
+            type: 'signoff',
+            line1: letter.signoffLine || 'With gratitude,',
+            name: letter.sender || 'Lon'
+          }
+        ];
+      }
+
+      function applyLetterToUI() {
+        if (!activeLetter) return;
+        const sender = activeLetter.sender || 'Lon';
+        document.title = `Happy New Year ${TARGET_YEAR}, ${activeLetter.recipient} ✦`;
+        if (yearArtEl) yearArtEl.textContent = YEAR_ASCII;
+        if (letterTitleEl) letterTitleEl.textContent = activeLetter.headerTitle || `✦ HAPPY NEW YEAR ${TARGET_YEAR}, ${activeLetter.recipient.toUpperCase()} ✦`;
+        if (letterPostmarkEl) letterPostmarkEl.textContent = activeLetter.postmark || `JAN ${TARGET_YEAR}`;
+        if (replyCardTitle) replyCardTitle.textContent = `✉ REPLY TO ${sender.toUpperCase()}`;
+        if (replyCardSub) replyCardSub.textContent = `Leave a short note or New Year wish back for ${sender}!`;
+        if (giftNoteEl) {
+          giftNoteEl.textContent = '[ tap a wish box below ]';
+          giftNoteEl.classList.add('empty');
+          giftNoteEl.classList.remove('pop');
+        }
+        giftButtons.forEach((b) => b.classList.remove('opened'));
+
+        if (replySenderInput && !replySenderInput.value) {
+          replySenderInput.placeholder = `Your name (e.g., ${activeLetter.recipient})`;
+        }
+        if (replyForm) replyForm.style.display = 'flex';
+        if (replySentBox) replySentBox.style.display = 'none';
+        if (copyReplyBtn) copyReplyBtn.style.display = 'none';
+        if (replyStatusEl) replyStatusEl.textContent = '';
+        lastLocalReplyText = '';
+
+        renderEnvelope();
+        startCountdown();
+      }
+
+      function clearTyping() {
+        if (typingTimer) {
+          clearTimeout(typingTimer);
+          typingTimer = null;
+        }
+        isTyping = false;
+      }
+
+      function renderFullLetter() {
+        clearTyping();
+        if (!letterContentEl || !activeLetter) return;
+        const segments = buildLetterSegments(activeLetter);
+        letterContentEl.innerHTML = '';
+        segments.forEach((seg) => {
+          if (seg.type === 'p') {
+            const p = document.createElement('p');
+            p.textContent = seg.text;
+            letterContentEl.appendChild(p);
+          } else {
+            const div = document.createElement('div');
+            div.className = 'letter-signoff';
+            div.appendChild(document.createTextNode(seg.line1));
+            div.appendChild(document.createElement('br'));
+            const span = document.createElement('span');
+            span.className = 'sig-name';
+            span.textContent = seg.name;
+            div.appendChild(span);
+            letterContentEl.appendChild(div);
+          }
+        });
+        if (skipHintEl) skipHintEl.classList.add('done');
+      }
+
+      function startTypewriter() {
+        clearTyping();
+        if (!letterContentEl || !activeLetter) return;
+        if (prefersReducedMotion) {
+          renderFullLetter();
+          return;
+        }
+
+        const segments = buildLetterSegments(activeLetter);
+        isTyping = true;
+        if (skipHintEl) skipHintEl.classList.remove('done');
+        letterContentEl.innerHTML = '';
+
+        const cursor = document.createElement('span');
+        cursor.className = 'cursor';
+        cursor.textContent = '▌';
+
+        let segIdx = 0;
+        let charIdx = 0;
+        let currentNode = null;
+        let signoffPhase = 0;
+        let signoffNameSpan = null;
+
+        function nextStep() {
+          if (!isTyping) return;
+          if (segIdx >= segments.length) {
+            if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+            isTyping = false;
+            if (skipHintEl) skipHintEl.classList.add('done');
+            return;
+          }
+
+          const seg = segments[segIdx];
+          if (seg.type === 'p') {
+            if (!currentNode) {
+              currentNode = document.createElement('p');
+              letterContentEl.appendChild(currentNode);
+            }
+            if (charIdx < seg.text.length) {
+              const ch = seg.text[charIdx++];
+              currentNode.textContent = seg.text.slice(0, charIdx);
+              currentNode.appendChild(cursor);
+              let delay = 18;
+              if (ch === '.' || ch === '!') delay = 175;
+              else if (ch === ',' || ch === ';' || ch === '—') delay = 85;
+              typingTimer = setTimeout(nextStep, delay);
+            } else {
+              segIdx++;
+              charIdx = 0;
+              currentNode = null;
+              typingTimer = setTimeout(nextStep, 220);
+            }
+          } else {
+            if (!currentNode) {
+              currentNode = document.createElement('div');
+              currentNode.className = 'letter-signoff';
+              letterContentEl.appendChild(currentNode);
+            }
+            if (signoffPhase === 0) {
+              if (charIdx < seg.line1.length) {
+                charIdx++;
+                currentNode.textContent = seg.line1.slice(0, charIdx);
+                currentNode.appendChild(cursor);
+                typingTimer = setTimeout(nextStep, 35);
+              } else {
+                signoffPhase = 1;
+                charIdx = 0;
+                currentNode.textContent = seg.line1;
+                currentNode.appendChild(document.createElement('br'));
+                signoffNameSpan = document.createElement('span');
+                signoffNameSpan.className = 'sig-name';
+                currentNode.appendChild(signoffNameSpan);
+                typingTimer = setTimeout(nextStep, 150);
+              }
+            } else {
+              if (charIdx < seg.name.length) {
+                charIdx++;
+                signoffNameSpan.textContent = seg.name.slice(0, charIdx);
+                currentNode.appendChild(cursor);
+                typingTimer = setTimeout(nextStep, 68);
+              } else {
+                segIdx++;
+                currentNode = null;
+                signoffNameSpan = null;
+                typingTimer = setTimeout(nextStep, 110);
+              }
+            }
+          }
+        }
+
+        nextStep();
+      }
+
+      async function incrementOpenCountIfNeeded() {
+        if (
+          isPreviewingFromAdmin ||
+          !currentLetterDocId ||
+          openCountIncrementedForId === currentLetterDocId ||
+          dbStatus !== 'connected' ||
+          !supabaseClient
+        ) {
+          return;
+        }
+        openCountIncrementedForId = currentLetterDocId;
+        try {
+          await supabaseClient.rpc('increment_letter_open_count', { target_id: currentLetterDocId });
+        } catch (err) {
+          // Non-fatal — letter still displays normally
+        }
+      }
+
+      function openLetter() {
+        if (isOpened) return;
+        isOpened = true;
+        initAudio();
+        playOpenSound();
+        fireworksApi.launchSalvo(3);
+        setView('letter-view');
+        setMusicState(true);
+        startTypewriter();
+        incrementOpenCountIfNeeded();
+      }
+
+      function closeLetter() {
+        isOpened = false;
+        clearTyping();
+        setMusicState(false);
+        setView('envelope-view');
+      }
+
+      /* ===================================================================
+         10. Admin Studio UI Logic (Compose, My Letters, Replies Inbox)
+         =================================================================== */
+      function switchAdminTab(tabName) {
+        tabButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+        });
+      }
+
+      function getComposerPayload() {
+        const recipient = inpRecipient.value.trim() || 'You';
+        const sender = inpSender.value.trim() || 'Lon';
+        const postmark = inpPostmark.value.trim() || `JAN ${TARGET_YEAR}`;
+        const headerTitle = inpHeader.value.trim() || `✦ HAPPY NEW YEAR ${TARGET_YEAR}, ${recipient.toUpperCase()} ✦`;
+        const signoffLine = inpSignoff.value.trim() || 'With gratitude,';
+        const paragraphs = inpMessage.value
+          .replace(/\r\n/g, '\n')
+          .split(/\n\s*\n+/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+        const wishes = inpWishes.map((el, idx) => (el && el.value.trim()) || DEFAULT_WISHES[idx]);
+
+        return {
+          recipient,
+          sender,
+          headerTitle,
+          postmark,
+          signoffLine,
+          paragraphs: paragraphs.length ? paragraphs : [`Happy New Year ${TARGET_YEAR}, ${recipient}!`],
+          wishes
+        };
+      }
+
+      function applyTemplate(key) {
+        const tpl = TEMPLATES[key];
+        if (!tpl) return;
+        inpRecipient.value = tpl.recipient;
+        inpHeader.value = tpl.headerTitle;
+        inpPostmark.value = tpl.postmark;
+        inpSignoff.value = tpl.signoffLine;
+        inpMessage.value = tpl.message;
+        tpl.wishes.forEach((w, i) => {
+          if (inpWishes[i]) inpWishes[i].value = w;
+        });
+        headerManuallyEdited = true;
+        showToast(`Loaded "${key}" template!`);
+      }
+
+      function resetComposeForm() {
+        editingLetterIdInput.value = '';
+        inpRecipient.value = '';
+        inpSender.value = 'Lon';
+        inpHeader.value = '';
+        inpPostmark.value = `JAN ${TARGET_YEAR}`;
+        inpSignoff.value = 'With gratitude,';
+        inpMessage.value = '';
+        DEFAULT_WISHES.forEach((w, i) => {
+          if (inpWishes[i]) inpWishes[i].value = w;
+        });
+        headerManuallyEdited = false;
+        saveLetterBtn.textContent = '[ ✦ Save & Generate URL ]';
+        if (shareBox) shareBox.classList.remove('show');
+        lastSavedLetterId = '';
+      }
+
+      function updateShareBox(letter, isUpdated = false) {
+        if (!shareBox || !letter) return;
+        const base = getShareBaseUrl();
+        const showEnvWarn = isLocalOrPreviewUrl(base);
+
+        if (shareEnvWarning) {
+          if (showEnvWarn) {
+            shareEnvWarning.textContent =
+              '⚠ This link currently uses a temporary preview or local file address. Host this HTML file online (e.g., Netlify Drop or GitHub Pages) and paste that live URL below so others can open it.';
+            shareEnvWarning.classList.add('show');
+          } else {
+            shareEnvWarning.classList.remove('show');
+          }
+        }
+
+        if (dbStatus === 'connected') {
+          shareBoxTitle.textContent = `✦ ${isUpdated ? 'Updated' : 'Saved to Supabase!'} Private link for ${letter.recipient}:`;
+          shareUrlInput.value = buildShareUrl(letter.id);
+          if (shareHelperNote) {
+            shareHelperNote.textContent =
+              'Share [ Copy URL ] for a short Supabase-backed link (with open tracking & live replies), or [ Copy Portable ] as an offline-safe backup.';
+          }
+        } else {
+          shareBoxTitle.textContent = `✦ Portable link for ${letter.recipient} (not saved to Supabase yet):`;
+          shareUrlInput.value = buildPortableUrl(letter);
+          if (shareHelperNote) {
+            shareHelperNote.textContent =
+              'Run supabase_setup.sql in your Supabase SQL Editor and click [ ↻ Reconnect ] to enable cloud storage, open tracking, and live replies.';
+          }
+        }
+
+        shareBox.classList.add('show');
+      }
+
+      async function saveLetterToSupabase(payload, existingId = '') {
+        if (dbStatus !== 'connected' || !supabaseClient) {
+          // Offline fallback returns a local portable object without pretending it saved to DB
+          return {
+            id: existingId || generateLetterId(),
+            ...payload,
+            openCount: 0,
+            localOnly: true
+          };
+        }
+
+        if (existingId) {
+          const row = letterToRow(payload, existingId);
+          delete row.id;
+          const { data, error } = await supabaseClient
+            .from('letters')
+            .update(row)
+            .eq('id', existingId)
+            .select()
+            .single();
+          if (error) throw new Error(error.message || 'Could not update letter.');
+          const saved = rowToLetter(data);
+          lettersList = lettersList.map((l) => (l.id === saved.id ? saved : l));
+          renderLettersList();
+          return saved;
+        }
+
+        const newId = generateLetterId();
+        const { data, error } = await supabaseClient
+          .from('letters')
+          .insert(letterToRow(payload, newId))
+          .select()
+          .single();
+        if (error) throw new Error(error.message || 'Could not save letter.');
+        const saved = rowToLetter(data);
+        lettersList = [saved, ...lettersList.filter((l) => l.id !== saved.id)];
+        renderLettersList();
+        return saved;
+      }
+
+      function loadLetterIntoEditor(letter) {
+        editingLetterIdInput.value = letter.id || '';
+        inpRecipient.value = letter.recipient || '';
+        inpSender.value = letter.sender || 'Lon';
+        inpHeader.value = letter.headerTitle || '';
+        inpPostmark.value = letter.postmark || `JAN ${TARGET_YEAR}`;
+        inpSignoff.value = letter.signoffLine || 'With gratitude,';
+        inpMessage.value = Array.isArray(letter.paragraphs) ? letter.paragraphs.join('\n\n') : '';
+        (letter.wishes || DEFAULT_WISHES).forEach((w, i) => {
+          if (inpWishes[i]) inpWishes[i].value = w;
+        });
+        headerManuallyEdited = true;
+        saveLetterBtn.textContent = '[ ✦ Update Letter ]';
+        lastSavedLetterId = letter.id;
+        updateShareBox(letter, false);
+        switchAdminTab('compose');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openPreviewFromAdmin(letterObj) {
+        isPreviewingFromAdmin = true;
+        isOpened = false;
+        clearTyping();
+        setMusicState(false);
+        activeLetter = letterObj;
+        currentLetterDocId = letterObj.id || '';
+        applyLetterToUI();
+        if (previewBackBar) previewBackBar.classList.add('show');
+        setView('envelope-view');
+      }
+
+      function exitPreviewToAdmin() {
+        isPreviewingFromAdmin = false;
+        isOpened = false;
+        clearTyping();
+        setMusicState(false);
+        if (previewBackBar) previewBackBar.classList.remove('show');
+        document.title = getAdminTitle();
+        setView('admin-view');
+      }
+
+      function getAdminTitle() {
+        const unread = repliesList.filter((r) => !r.read).length;
+        return unread > 0 ? `(${unread}) ${BASE_TITLE}` : BASE_TITLE;
+      }
+
+      function renderLettersList() {
+        if (lettersCountEl) lettersCountEl.textContent = String(lettersList.length);
+        if (!lettersListEl) return;
+
+        if (lettersList.length === 0) {
+          lettersListEl.innerHTML =
+            '<div class="empty-state">No saved letters yet.<br>Create your first New Year 2027 letter in the [ Create Letter ] tab!</div>';
+          return;
+        }
+
+        lettersListEl.innerHTML = '';
+        lettersList.forEach((letter) => {
+          const card = document.createElement('div');
+          card.className = 'item-card';
+
+          const snippet = (letter.paragraphs && letter.paragraphs[0]) ? letter.paragraphs[0] : '';
+          const head = document.createElement('div');
+          head.className = 'item-card-head';
+
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'item-card-title';
+          titleWrap.textContent = letter.recipient;
+
+          const openPill = document.createElement('span');
+          openPill.className = 'item-pill';
+          openPill.textContent = `👁 opened ${letter.openCount || 0}×`;
+          titleWrap.appendChild(openPill);
+
+          const meta = document.createElement('span');
+          meta.className = 'item-meta';
+          meta.textContent = `from ${letter.sender} · ${formatTimeAgo(letter.updatedAt || letter.createdAt)}`;
+
+          head.appendChild(titleWrap);
+          head.appendChild(meta);
+
+          const body = document.createElement('div');
+          body.className = 'item-body';
+          body.textContent = snippet.length > 150 ? snippet.slice(0, 150) + '…' : snippet;
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'ctrl-btn';
+          copyBtn.textContent = '[ Copy URL ]';
+          on(copyBtn, 'click', () => {
+            const url = dbStatus === 'connected' ? buildShareUrl(letter.id) : buildPortableUrl(letter);
+            const ok = copyTextToClipboard(url);
+            showToast(ok ? `Copied link for ${letter.recipient}!` : 'Could not copy automatically.', { type: ok ? '' : 'error' });
+          });
+
+          const portBtn = document.createElement('button');
+          portBtn.type = 'button';
+          portBtn.className = 'ctrl-btn';
+          portBtn.textContent = '[ Portable ]';
+          on(portBtn, 'click', () => {
+            const ok = copyTextToClipboard(buildPortableUrl(letter));
+            showToast(ok ? `Copied portable backup link for ${letter.recipient}!` : 'Could not copy link.', { type: ok ? '' : 'error' });
+          });
+
+          const prevBtn = document.createElement('button');
+          prevBtn.type = 'button';
+          prevBtn.className = 'ctrl-btn';
+          prevBtn.textContent = '[ Preview ]';
+          on(prevBtn, 'click', () => openPreviewFromAdmin(letter));
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'ctrl-btn';
+          editBtn.textContent = '[ Edit ]';
+          on(editBtn, 'click', () => loadLetterIntoEditor(letter));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'ctrl-btn danger-sm';
+          delBtn.textContent = '[ Delete ]';
+          on(delBtn, 'click', () => {
+            openConfirmModal({
+              title: '[ Delete Letter? ]',
+              description: `Delete the letter for "${letter.recipient}"? Any existing ?letter=${letter.id} link will stop working.`,
+              confirmLabel: '[ Delete ]',
+              onConfirm: async () => {
+                const { error } = await supabaseClient.from('letters').delete().eq('id', letter.id);
+                if (error) throw new Error(error.message);
+                lettersList = lettersList.filter((l) => l.id !== letter.id);
+                if (lastSavedLetterId === letter.id && shareBox) shareBox.classList.remove('show');
+                renderLettersList();
+                showToast(`Deleted letter for ${letter.recipient}.`);
+              }
+            });
+          });
+
+          actions.appendChild(copyBtn);
+          actions.appendChild(portBtn);
+          actions.appendChild(prevBtn);
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          card.appendChild(head);
+          card.appendChild(body);
+          card.appendChild(actions);
+          lettersListEl.appendChild(card);
+        });
+      }
+
+      function renderRepliesList() {
+        const unreadCount = repliesList.filter((r) => !r.read).length;
+        if (unreadBadgeEl) {
+          unreadBadgeEl.textContent = String(unreadCount);
+          unreadBadgeEl.classList.toggle('show', unreadCount > 0);
+        }
+        if (adminView && adminView.classList.contains('active')) {
+          document.title = getAdminTitle();
+        }
+        if (!repliesListEl) return;
+
+        const filtered = replyFilter === 'unread' ? repliesList.filter((r) => !r.read) : repliesList;
+        if (filtered.length === 0) {
+          repliesListEl.innerHTML =
+            replyFilter === 'unread'
+              ? '<div class="empty-state">All caught up! No unread replies right now.</div>'
+              : '<div class="empty-state">No replies yet.<br>When someone sends a note from their letter, it pops up here live!</div>';
+          return;
+        }
+
+        repliesListEl.innerHTML = '';
+        filtered.forEach((reply) => {
+          const card = document.createElement('div');
+          card.className = 'item-card' + (reply.read ? '' : ' unread');
+
+          const head = document.createElement('div');
+          head.className = 'item-card-head';
+
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'item-card-title';
+          titleWrap.textContent = reply.senderName;
+
+          if (!reply.read) {
+            const newPill = document.createElement('span');
+            newPill.className = 'item-pill new-pill';
+            newPill.textContent = 'NEW';
+            titleWrap.appendChild(newPill);
+          }
+
+          const forPill = document.createElement('span');
+          forPill.className = 'item-pill';
+          forPill.textContent = `re: ${reply.letterRecipient}`;
+          titleWrap.appendChild(forPill);
+
+          const meta = document.createElement('span');
+          meta.className = 'item-meta';
+          meta.textContent = formatTimeAgo(reply.createdAt);
+
+          head.appendChild(titleWrap);
+          head.appendChild(meta);
+
+          const body = document.createElement('div');
+          body.className = 'item-body';
+          body.textContent = reply.message;
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const toggleReadBtn = document.createElement('button');
+          toggleReadBtn.type = 'button';
+          toggleReadBtn.className = 'ctrl-btn';
+          toggleReadBtn.textContent = reply.read ? '[ Mark Unread ]' : '[ ✓ Mark Read ]';
+          on(toggleReadBtn, 'click', async () => {
+            if (dbStatus !== 'connected') return;
+            const nextRead = !reply.read;
+            const { error } = await supabaseClient
+              .from('replies')
+              .update({ is_read: nextRead })
+              .eq('id', reply.id);
+            if (error) {
+              showToast(`Could not update reply: ${error.message}`, { type: 'error' });
+              return;
+            }
+            reply.read = nextRead;
+            renderRepliesList();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'ctrl-btn danger-sm';
+          delBtn.textContent = '[ Delete ]';
+          on(delBtn, 'click', () => {
+            openConfirmModal({
+              title: '[ Delete Reply? ]',
+              description: `Delete this reply from "${reply.senderName}"?`,
+              confirmLabel: '[ Delete ]',
+              onConfirm: async () => {
+                const { error } = await supabaseClient.from('replies').delete().eq('id', reply.id);
+                if (error) throw new Error(error.message);
+                repliesList = repliesList.filter((r) => r.id !== reply.id);
+                knownReplyIds.delete(reply.id);
+                renderRepliesList();
+                showToast('Reply deleted.');
+              }
+            });
+          });
+
+          actions.appendChild(toggleReadBtn);
+          actions.appendChild(delBtn);
+
+          card.appendChild(head);
+          card.appendChild(body);
+          card.appendChild(actions);
+          repliesListEl.appendChild(card);
+        });
+      }
+
+      function getCurrentShareLetter() {
+        const rec = lettersList.find((l) => l.id === lastSavedLetterId);
+        if (rec) return rec;
+        return { id: lastSavedLetterId || editingLetterIdInput.value.trim(), ...getComposerPayload() };
+      }
+
+      /* ===================================================================
+         11. Event Bindings
+         =================================================================== */
+      on(openBtn, 'click', openLetter);
+      on(envelopeTap, 'click', openLetter);
+      on(closeBtn, 'click', closeLetter);
+      on(exitPreviewBtn, 'click', exitPreviewToAdmin);
+
+      on(replayBtn, 'click', () => {
+        initAudio();
+        playTone(NOTE.F5, 0.35, 0.03, 'sine');
+        startTypewriter();
+      });
+
+      on(musicToggle, 'click', () => setMusicState(!musicPlaying));
+
+      on(letterBox, 'click', () => {
+        if (isTyping) renderFullLetter();
+      });
+
+      giftButtons.forEach((btn) => {
+        on(btn, 'click', () => {
+          const idx = Number(btn.getAttribute('data-gift'));
+          const wishes = (activeLetter && Array.isArray(activeLetter.wishes) && activeLetter.wishes.length)
+            ? activeLetter.wishes
+            : DEFAULT_WISHES;
+          const note = wishes[idx] || wishes[0];
+
+          initAudio();
+          playGiftChime();
+          btn.classList.add('opened');
+          if (giftNoteEl) {
+            giftNoteEl.classList.remove('empty', 'pop');
+            void giftNoteEl.offsetWidth;
+            giftNoteEl.textContent = note;
+            giftNoteEl.classList.add('pop');
+          }
+          const rect = btn.getBoundingClientRect();
+          spawnSparkles(rect.left + rect.width / 2, rect.top + 8, 12);
+        });
+      });
+
+      on(fireworksBtn, 'click', () => {
+        initAudio();
+        playCelebrationChord();
+        fireworksApi.launchSalvo(4);
+        const rect = fireworksBtn.getBoundingClientRect();
+        spawnSparkles(rect.left + rect.width / 2, rect.top, 28);
+      });
+
+      // Recipient Reply submission -> Supabase public.replies
+      on(replyForm, 'submit', async (e) => {
+        e.preventDefault();
+        const message = replyMessageInput.value.trim();
+        if (!message) {
+          replyStatusEl.textContent = 'Please write a message first.';
+          return;
+        }
+        const senderName = replySenderInput.value.trim() || (activeLetter && activeLetter.recipient) || 'Guest';
+
+        replySubmitBtn.disabled = true;
+        replyStatusEl.textContent = 'Sending...';
+
+        try {
+          if (dbStatus === 'connected' && supabaseClient) {
+            const { error } = await supabaseClient.from('replies').insert({
+              letter_id: currentLetterDocId || null,
+              letter_recipient: (activeLetter && activeLetter.recipient) || 'Guest',
+              sender_name: senderName,
+              message,
+              is_read: false
+            });
+            if (error) throw new Error(error.message);
+
+            initAudio();
+            playCelebrationChord();
+            const rect = replySubmitBtn.getBoundingClientRect();
+            spawnSparkles(rect.left + rect.width / 2, rect.top, 20);
+
+            replyStatusEl.textContent = '';
+            replyForm.style.display = 'none';
+            replySentTitle.textContent = `✦ Reply sent! ${(activeLetter && activeLetter.sender) || 'Lon'} will get notified.`;
+            replySentPreview.textContent = `${senderName}: "${message}"`;
+            if (copyReplyBtn) copyReplyBtn.style.display = 'none';
+            replySentBox.style.display = 'flex';
+          } else {
+            lastLocalReplyText = `${senderName}: "${message}"`;
+            replyStatusEl.textContent = '';
+            replyForm.style.display = 'none';
+            replySentTitle.textContent =
+              `⚠ Supabase is offline on this link. Copy your note to send directly to ${(activeLetter && activeLetter.sender) || 'Lon'}:`;
+            replySentPreview.textContent = lastLocalReplyText;
+            if (copyReplyBtn) copyReplyBtn.style.display = 'inline-flex';
+            replySentBox.style.display = 'flex';
+          }
+        } catch (err) {
+          replyStatusEl.textContent = `Could not send (${err.message || 'error'}).`;
+          showToast('Failed to send reply — check connection.', { type: 'error' });
+        } finally {
+          replySubmitBtn.disabled = false;
+        }
+      });
+
+      on(copyReplyBtn, 'click', () => {
+        if (!lastLocalReplyText) return;
+        const ok = copyTextToClipboard(lastLocalReplyText);
+        showToast(ok ? 'Reply copied! Paste it into chat.' : 'Highlight and copy your reply manually.', { type: ok ? '' : 'error' });
+      });
+
+      on(sendAnotherReplyBtn, 'click', () => {
+        replyMessageInput.value = '';
+        replyStatusEl.textContent = '';
+        replySentBox.style.display = 'none';
+        if (copyReplyBtn) copyReplyBtn.style.display = 'none';
+        replyForm.style.display = 'flex';
+        replyMessageInput.focus();
+      });
+
+      // Admin Studio tab switching
+      tabButtons.forEach((btn) => {
+        on(btn, 'click', () => {
+          switchAdminTab(btn.dataset.tab);
+          if (btn.dataset.tab === 'replies' && dbStatus === 'connected') fetchReplies(true);
+          if (btn.dataset.tab === 'letters' && dbStatus === 'connected') fetchLetters(true);
+        });
+      });
+
+      document.querySelectorAll('[data-template]').forEach((btn) => {
+        on(btn, 'click', () => applyTemplate(btn.dataset.template));
+      });
+
+      on(inpHeader, 'input', () => {
+        headerManuallyEdited = inpHeader.value.trim().length > 0;
+      });
+
+      on(inpRecipient, 'input', () => {
+        if (!headerManuallyEdited) {
+          const val = inpRecipient.value.trim();
+          inpHeader.placeholder = val
+            ? `✦ HAPPY NEW YEAR ${TARGET_YEAR}, ${val.toUpperCase()} ✦`
+            : `✦ HAPPY NEW YEAR ${TARGET_YEAR}, YOU ✦`;
+        }
+      });
+
+      on(composeForm, 'submit', async (e) => {
+        e.preventDefault();
+        const recipient = inpRecipient.value.trim();
+        const rawMessage = inpMessage.value.trim();
+        if (!recipient || !rawMessage) {
+          showToast('Please enter both a recipient name and message.', { type: 'error' });
+          return;
+        }
+
+        saveLetterBtn.disabled = true;
+        saveLetterBtn.textContent = '[ Saving... ]';
+        try {
+          const payload = getComposerPayload();
+          const existingId = editingLetterIdInput.value.trim();
+          const saved = await saveLetterToSupabase(payload, existingId);
+          lastSavedLetterId = saved.id;
+          updateShareBox(saved, Boolean(existingId));
+
+          if (!saved.localOnly) {
+            editingLetterIdInput.value = saved.id;
+            saveLetterBtn.textContent = '[ ✦ Update Letter ]';
+            showToast(existingId ? `Updated letter for ${saved.recipient}!` : `Saved letter for ${saved.recipient} to Supabase!`);
+          } else {
+            saveLetterBtn.textContent = '[ ✦ Save & Generate URL ]';
+            showToast('Generated portable link (Supabase tables not ready yet).', { type: 'error' });
+          }
+          shareBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (err) {
+          showToast(`Save failed: ${err.message}`, { type: 'error' });
+          saveLetterBtn.textContent = editingLetterIdInput.value ? '[ ✦ Update Letter ]' : '[ ✦ Save & Generate URL ]';
+        } finally {
+          saveLetterBtn.disabled = false;
+        }
+      });
+
+      on(livePreviewBtn, 'click', () => {
+        const payload = getComposerPayload();
+        openPreviewFromAdmin({ id: editingLetterIdInput.value.trim(), ...payload });
+      });
+
+      on(clearFormBtn, 'click', () => {
+        resetComposeForm();
+        showToast('Editor cleared.');
+      });
+
+      on(shareBaseUrlInput, 'input', () => {
+        if (shareBox && shareBox.classList.contains('show')) {
+          updateShareBox(getCurrentShareLetter(), false);
+        }
+      });
+
+      on(copyShareUrlBtn, 'click', () => {
+        const url = shareUrlInput.value.trim();
+        if (!url) return;
+        const ok = copyTextToClipboard(url);
+        showToast(ok ? 'URL copied! Ready to send.' : 'Please highlight and copy the link manually.', { type: ok ? '' : 'error' });
+      });
+
+      on(copyPortableUrlBtn, 'click', () => {
+        const url = buildPortableUrl(getCurrentShareLetter());
+        const ok = copyTextToClipboard(url);
+        showToast(ok ? 'Portable link copied!' : 'Could not copy portable link.', { type: ok ? '' : 'error' });
+      });
+
+      on(previewSavedBtn, 'click', () => {
+        openPreviewFromAdmin(getCurrentShareLetter());
+      });
+
+      on(refreshLettersBtn, 'click', () => fetchLetters(false));
+      on(refreshRepliesBtn, 'click', () => fetchReplies(false));
+
+      on(filterAllBtn, 'click', () => {
+        replyFilter = 'all';
+        filterAllBtn.classList.add('active-pill');
+        filterUnreadBtn.classList.remove('active-pill');
+        renderRepliesList();
+      });
+
+      on(filterUnreadBtn, 'click', () => {
+        replyFilter = 'unread';
+        filterUnreadBtn.classList.add('active-pill');
+        filterAllBtn.classList.remove('active-pill');
+        renderRepliesList();
+      });
+
+      on(markAllReadBtn, 'click', async () => {
+        if (dbStatus !== 'connected') return;
+        const unreadIds = repliesList.filter((r) => !r.read).map((r) => r.id);
+        if (unreadIds.length === 0) return;
+        const { error } = await supabaseClient
+          .from('replies')
+          .update({ is_read: true })
+          .in('id', unreadIds);
+        if (error) {
+          showToast(`Could not update replies: ${error.message}`, { type: 'error' });
+          return;
+        }
+        repliesList = repliesList.map((r) => ({ ...r, read: true }));
+        renderRepliesList();
+        showToast('All replies marked as read.');
+      });
+
+      on(reconnectBtn, 'click', async () => {
+        reconnectBtn.disabled = true;
+        reconnectBtn.textContent = '[ Connecting... ]';
+        const ok = await initSupabase();
+        reconnectBtn.disabled = false;
+        reconnectBtn.textContent = '[ ↻ Reconnect ]';
+        if (ok) {
+          adminPinHash = await fetchAdminPin();
+          updatePinButtonsUI();
+          await Promise.all([fetchLetters(true), fetchReplies(true)]);
+          startAdminRealtime();
+          showToast('Connected to Supabase!');
+        } else {
+          showToast(
+            dbStatus === 'missing_tables'
+              ? 'Still missing tables — run supabase_setup.sql first.'
+              : 'Still could not connect to Supabase.',
+            { type: 'error' }
+          );
+        }
+      });
+
+      on(pinSettingsBtn, 'click', openPinModal);
+
+      on(lockStudioBtn, 'click', () => {
+        safeSessionRemove(PIN_SESSION_KEY);
+        pinUnlockInput.value = '';
+        pinUnlockError.textContent = '';
+        setView('pin-view');
+      });
+
+      on(pinUnlockForm, 'submit', async (e) => {
+        e.preventDefault();
+        pinUnlockError.textContent = '';
+        const entered = pinUnlockInput.value.trim();
+        if (!entered) {
+          pinUnlockError.textContent = 'Please enter your PIN.';
+          return;
+        }
+        const enteredHash = await hashPin(entered);
+        if (enteredHash !== adminPinHash) {
+          pinUnlockError.textContent = 'Incorrect PIN. Please try again.';
+          return;
+        }
+        safeSessionSet(PIN_SESSION_KEY, '1');
+        enterAdminStudio();
+      });
+
+      async function enterAdminStudio() {
+        setView('admin-view');
+        document.title = getAdminTitle();
+        if (dbStatus === 'connected') {
+          await Promise.all([fetchLetters(true), fetchReplies(true)]);
+          startAdminRealtime();
+        } else {
+          renderLettersList();
+          renderRepliesList();
+        }
+      }
+
+      /* ===================================================================
+         12. App Bootstrap (Recipient Mode vs Legacy Query vs Admin Studio)
+         =================================================================== */
+      async function bootstrap() {
+        if (bootstrapped) return;
+        bootstrapped = true;
+
+        initFireworks();
+        DEFAULT_WISHES.forEach((w, i) => {
+          if (inpWishes[i]) inpWishes[i].value = w;
+        });
+
+        setView('loading-view');
+        const isRecipientLink = Boolean(paramLetterId || paramPortableData);
+        if (loadingText) {
+          loadingText.textContent = isRecipientLink
+            ? 'Opening your private letter...'
+            : "Loading Lon's New Year 2027 Studio...";
+        }
+        if (loadingSub) {
+          loadingSub.textContent = isRecipientLink ? 'Fetching your greeting...' : 'Connecting to Supabase database...';
+        }
+
+        const connected = await initSupabase();
+
+        // MODE A: Recipient opened a ?letter=<id> and/or portable #v=<data> link
+        if (isRecipientLink) {
+          if (paramLetterId && connected && supabaseClient) {
+            try {
+              const { data, error } = await supabaseClient
+                .from('letters')
+                .select('*')
+                .eq('id', paramLetterId)
+                .maybeSingle();
+
+              if (!error && data) {
+                activeLetter = rowToLetter(data);
+                currentLetterDocId = data.id;
+                applyLetterToUI();
+                setView('envelope-view');
+                return;
+              }
+            } catch (err) {
+              // Fall through to portable backup or honest error message
+            }
+          }
+
+          if (paramPortableData) {
+            const decoded = decodeLetterPayload(paramPortableData);
+            if (decoded) {
+              activeLetter = decoded;
+              if (decoded.id) currentLetterDocId = decoded.id;
+              applyLetterToUI();
+              setView('envelope-view');
+              return;
+            }
+            showNotFound(
+              '[ ✕ Link Incomplete ]',
+              'This portable link appears cut off or corrupted. Ask the sender to copy and resend the full link.'
+            );
+            return;
+          }
+
+          if (dbStatus === 'missing_tables') {
+            showNotFound(
+              '[ ✕ Database Setup Needed ]',
+              'The Supabase database is connected, but the letters table has not been created yet. Ask the sender to run supabase_setup.sql in their Supabase SQL Editor.'
+            );
+          } else if (dbStatus === 'offline') {
+            showNotFound(
+              '[ ✕ Could Not Reach Database ]',
+              'Unable to load this letter right now. Check your internet connection or ask the sender for a Portable Link.'
+            );
+          } else {
+            showNotFound(
+              '[ ✕ Letter Not Found ]',
+              `No saved letter matched ID "${paramLetterId}". It may have been deleted or the link may be incomplete.`
+            );
+          }
+          return;
+        }
+
+        // MODE B: Direct query string (?to=Name&from=Lon)
+        if (paramTo) {
+          activeLetter = {
+            id: '',
+            recipient: paramTo,
+            sender: paramFrom || 'Lon',
+            headerTitle: `✦ HAPPY NEW YEAR ${TARGET_YEAR}, ${paramTo.toUpperCase()} ✦`,
+            postmark: `JAN ${TARGET_YEAR}`,
+            signoffLine: 'With gratitude,',
+            paragraphs: [
+              `Happy New Year ${TARGET_YEAR}, ${paramTo}!`,
+              'Wishing you peace of mind, good health, brave new wins, and lots of genuine laughs all year long.'
+            ],
+            wishes: [...DEFAULT_WISHES],
+            openCount: 0
+          };
+          applyLetterToUI();
+          setView('envelope-view');
+          return;
+        }
+
+        // MODE C: Lon's Admin Studio
+        if (connected) {
+          adminPinHash = await fetchAdminPin();
+          updatePinButtonsUI();
+          if (adminPinHash && safeSessionGet(PIN_SESSION_KEY) !== '1') {
+            setView('pin-view');
+            return;
+          }
+        }
+        await enterAdminStudio();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrap);
+      } else {
+        bootstrap();
+      }
+    })();
+  </script>
+</body>
+</html>
