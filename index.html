@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy New Year 2027, Ja ✿</title>
+  <title>Happy New Year 2027, Janice ✿</title>
   <!-- Supabase JS v2 client so "Reply to Lon" delivers straight to your Admin Studio -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -200,6 +200,66 @@
       transition: opacity 0.6s ease;
     }
 
+    /* Stage 0: Loading / Countdown Screen with 3D ASCII Flower */
+    .countdown-card {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: clamp(22px, 5vw, 34px) clamp(14px, 4vw, 24px);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-rose);
+      border-radius: 16px;
+      box-shadow:
+        0 24px 62px rgba(0, 0, 0, 0.58),
+        0 0 42px rgba(255, 107, 157, 0.12),
+        inset 0 0 32px rgba(6, 9, 20, 0.55);
+      backdrop-filter: blur(7px);
+      text-align: center;
+    }
+
+    .loading-badge {
+      font-size: clamp(10.5px, 2.5vw, 12px);
+      color: var(--gold);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-gold);
+      background: rgba(255, 214, 107, 0.08);
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .loading-flower-wrap {
+      width: 100%;
+      max-width: 320px;
+      height: clamp(185px, 46vw, 230px);
+      position: relative;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 184, 208, 0.28);
+      background: radial-gradient(circle at 50% 48%, rgba(255, 107, 157, 0.12), rgba(7, 11, 24, 0.45) 72%);
+      overflow: hidden;
+    }
+
+    #loading-flower-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .loading-dots::after {
+      content: '';
+      animation: dots 1.5s steps(4, end) infinite;
+    }
+
+    @keyframes dots {
+      0%, 20% { content: ''; }
+      40% { content: '.'; }
+      60% { content: '..'; }
+      80%, 100% { content: '...'; }
+    }
+
     /* Stage 1: Sealed ASCII Envelope Screen */
     .envelope-card {
       width: 100%;
@@ -222,13 +282,8 @@
       max-width: 100%;
     }
 
-    .envelope-trigger.locked {
-      opacity: 0.88;
-      filter: saturate(0.75);
-    }
-
-    .envelope-trigger:not(.locked):hover,
-    .envelope-trigger:not(.locked):focus-visible {
+    .envelope-trigger:hover,
+    .envelope-trigger:focus-visible {
       transform: translateY(-4px) scale(1.02);
       filter: drop-shadow(0 0 22px rgba(255, 107, 157, 0.35));
       outline: none;
@@ -236,19 +291,6 @@
 
     .envelope-trigger:active {
       transform: translateY(0) scale(0.99);
-    }
-
-    /* Gentle shake if tapped before 2027 */
-    .envelope-trigger.locked-shake {
-      animation: lockedShake 0.35s ease;
-    }
-
-    @keyframes lockedShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
     }
 
     /* Shake & pop animation right before the 3D flower explosion */
@@ -489,12 +531,12 @@
     }
 
     .countdown-pill {
-      font-size: clamp(10.2px, 2.6vw, 12px);
+      font-size: clamp(10.8px, 2.7vw, 12.6px);
       color: var(--blush);
       border: 1px solid rgba(255, 184, 208, 0.36);
       background: rgba(255, 107, 157, 0.08);
       border-radius: 999px;
-      padding: 6px 15px;
+      padding: 7px 16px;
       letter-spacing: 0.05em;
       text-align: center;
     }
@@ -751,7 +793,8 @@
     @media (prefers-reduced-motion: reduce) {
       .year-art,
       .ascii-btn.primary-glow,
-      .cursor {
+      .cursor,
+      .loading-dots::after {
         animation: none;
       }
       .view { transition: opacity 0.25s ease; }
@@ -766,20 +809,30 @@
   <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
 
   <main class="stage-wrapper">
-    <!-- STAGE 1: Sealed ASCII Envelope Screen with 2027 Lock -->
-    <section id="envelope-view" class="view active" aria-label="Sealed New Year 2027 Letter">
+    <!-- STAGE 0: Loading / Countdown Screen with 3D ASCII Flower -->
+    <section id="countdown-view" class="view active" aria-label="Loading Countdown to 2027">
+      <div class="countdown-card">
+        <div class="loading-badge">✿ Waiting for 2027<span class="loading-dots"></span> ✿</div>
+        <div class="loading-flower-wrap" aria-hidden="true">
+          <canvas id="loading-flower-canvas"></canvas>
+        </div>
+        <div id="env-countdown" class="countdown-pill" aria-live="polite">Checking time until 2027...</div>
+        <p id="loading-hint" class="env-hint">Something special for Janice unlocks on January 1, 2027</p>
+      </div>
+    </section>
+
+    <!-- STAGE 1: Sealed ASCII Envelope Screen (Appears ONLY when countdown finishes) -->
+    <section id="envelope-view" class="view hidden" aria-label="Sealed New Year 2027 Letter">
       <div class="envelope-card">
-        <button id="envelope-tap" class="envelope-trigger locked" type="button" aria-label="Tap envelope to open when 2027 arrives">
+        <button id="envelope-tap" class="envelope-trigger" type="button" aria-label="Tap envelope to open">
           <pre class="ascii-pre envelope-ascii" id="envelope-art" aria-hidden="true"></pre>
         </button>
 
-        <div id="env-countdown" class="countdown-pill" aria-live="polite">Checking time until 2027...</div>
-
-        <button id="open-btn" class="ascii-btn" type="button" disabled>
-          [ 🔒 Open in 2027 ]
+        <button id="open-btn" class="ascii-btn primary-glow" type="button">
+          [ ✿ Open Letter ]
         </button>
 
-        <p id="env-hint" class="env-hint">This letter unlocks automatically on January 1, 2027</p>
+        <p id="env-hint" class="env-hint">tap the envelope for a surprise 3D bloom</p>
       </div>
     </section>
 
@@ -813,7 +866,7 @@
 
         <article id="letter-box" class="letter-box" title="Tap to reveal full message">
           <header class="letter-header">
-            <span id="letter-title" class="letter-title">✿ HAPPY NEW YEAR 2027, JA ✿</span>
+            <span id="letter-title" class="letter-title">✿ HAPPY NEW YEAR 2027, JANICE ✿</span>
             <span id="letter-postmark" class="letter-postmark">JAN 2027</span>
           </header>
           <div id="letter-content" class="letter-content" aria-live="polite"></div>
@@ -857,9 +910,9 @@
       'use strict';
 
       const CONFIG = {
-        recipient: 'Ja',
+        recipient: 'JANICE',
         sender: 'Lon',
-        headerTitle: '✿ HAPPY NEW YEAR 2027, JA ✿',
+        headerTitle: '✿ HAPPY NEW YEAR 2027, JANICE ✿',
         postmark: 'JAN 2027',
         targetYear: 2027,
         signoffLine: 'Take care,',
@@ -916,10 +969,12 @@
       const ambientCanvas = $('ambient-canvas');
       const explosionCanvas = $('explosion-canvas');
       const explosionHint = $('explosion-hint');
+      const loadingCanvas = $('loading-flower-canvas');
       const heroCanvas = $('hero-flower-canvas');
       const sparkleLayer = $('sparkle-layer');
       const toastStack = $('toast-stack');
 
+      const countdownView = $('countdown-view');
       const envelopeView = $('envelope-view');
       const letterView = $('letter-view');
       const envelopeTap = $('envelope-tap');
@@ -966,11 +1021,13 @@
       let paletteIndex = 0;
       let isOpened = false;
       let isBursting = false;
+      let hasUnlockedEnvelope = false;
       let typingTimer = null;
       let isTyping = false;
       let countdownTimer = null;
       let lastLocalReplyText = '';
 
+      let loadingRotY = 0;
       let heroRotX = 0.72;
       let heroRotY = 0.35;
       let heroRotZ = 0;
@@ -1438,7 +1495,16 @@
 
       if (explosionCanvas) explosionCanvas.addEventListener('click', finishExplosion);
 
+      const loadingRaster = loadingCanvas ? createAsciiRasterizer(loadingCanvas) : null;
       const heroRaster = heroCanvas ? createAsciiRasterizer(heroCanvas) : null;
+
+      function resizeLoadingCanvas() {
+        if (!loadingCanvas || !loadingRaster) return;
+        const rect = loadingCanvas.parentElement.getBoundingClientRect();
+        if (rect.width < 20 || rect.height < 20) return;
+        const isSmall = rect.width < 300;
+        loadingRaster.resize(rect.width, rect.height, isSmall ? 7 : 7.8, isSmall ? 8.8 : 9.8);
+      }
 
       function resizeHeroCanvas() {
         if (!heroCanvas || !heroRaster) return;
@@ -1468,6 +1534,27 @@
         wrap.addEventListener('touchmove', (e) => { if (isDraggingHero && e.touches && e.touches.length) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
         wrap.addEventListener('touchend', endDrag);
         wrap.addEventListener('touchcancel', endDrag);
+      }
+
+      function drawLoadingFrame(timeMs) {
+        if (!loadingRaster || !countdownView.classList.contains('active')) return;
+        const dims = loadingRaster.dims;
+        if (dims.width < 20) resizeLoadingCanvas();
+
+        if (!prefersReducedMotion) {
+          loadingRotY += 0.018;
+        }
+        const rx = 0.68 + Math.sin(timeMs * 0.0012) * 0.25;
+        const rz = Math.sin(timeMs * 0.0008) * 0.12;
+
+        loadingRaster.clear();
+        const fov = Math.min(dims.width, dims.height) * 1.48;
+        loadingRaster.drawMesh(HERO_FLOWER_PTS, {
+          cx: dims.cols / 2, cy: dims.rows / 2 - 0.5, fx: 0, fy: 0.05, fz: 4.15,
+          rx, ry: loadingRotY, rz, scale: 1.0, fov, alpha: 1,
+          palette: FLOWER_PALETTES[paletteIndex % FLOWER_PALETTES.length]
+        });
+        loadingRaster.flush(dims.width < 300 ? 8.2 : 9.4);
       }
 
       function drawHeroFrame(timeMs) {
@@ -1561,6 +1648,7 @@
 
       function mainAnimationLoop(now) {
         drawAmbientFrame();
+        drawLoadingFrame(now);
         drawHeroFrame(now);
         requestAnimationFrame(mainAnimationLoop);
       }
@@ -1674,7 +1762,7 @@
 
       function renderEnvelope() {
         if (!envelopeArtEl) return;
-        const toField = escapeHtml(padRight(activeLetter.recipient || 'JA', 27));
+        const toField = escapeHtml(padRight(activeLetter.recipient || 'JANICE', 27));
         const fromField = escapeHtml(padRight(activeLetter.sender || 'LON', 16));
         const postField = escapeHtml(padLeft(activeLetter.postmark || `JAN ${CONFIG.targetYear}`, 8));
         const lines = [
@@ -1716,6 +1804,15 @@
         }
       }
 
+      function showEnvelopeStage() {
+        countdownView.classList.remove('active');
+        countdownView.classList.add('hidden');
+        letterView.classList.remove('active');
+        letterView.classList.add('hidden');
+        envelopeView.classList.remove('hidden');
+        envelopeView.classList.add('active');
+      }
+
       function updateCountdown() {
         const target = new Date(CONFIG.targetYear, 0, 1, 0, 0, 0).getTime();
         const diff = target - Date.now();
@@ -1729,25 +1826,14 @@
 
         if (envCountdownEl) {
           envCountdownEl.textContent = unlocked
-            ? `✿ IT'S ${CONFIG.targetYear}! TAP TO OPEN ✿`
-            : `🔒 Unlocks in ${days}d : ${pad2(hrs)}h : ${pad2(mins)}m : ${pad2(secs)}s`;
+            ? `✿ IT'S ${CONFIG.targetYear}! ✿`
+            : `✿ ${days}d : ${pad2(hrs)}h : ${pad2(mins)}m : ${pad2(secs)}s ✿`;
           envCountdownEl.classList.toggle('celebrate', unlocked);
         }
 
-        if (openBtn) {
-          openBtn.disabled = !unlocked;
-          openBtn.textContent = unlocked ? '[ ✿ Open Letter ]' : `[ 🔒 Open in ${CONFIG.targetYear} ]`;
-          openBtn.classList.toggle('primary-glow', unlocked);
-        }
-
-        if (envelopeTap) {
-          envelopeTap.classList.toggle('locked', !unlocked);
-        }
-
-        if (envHintEl) {
-          envHintEl.textContent = unlocked
-            ? 'tap the envelope for a surprise 3D bloom'
-            : `This letter unlocks automatically on January 1, ${CONFIG.targetYear}`;
+        if (unlocked && !hasUnlockedEnvelope) {
+          hasUnlockedEnvelope = true;
+          showEnvelopeStage();
         }
 
         if (countdownDisplay) {
@@ -1926,12 +2012,10 @@
       }
 
       function showLetterStage() {
-        if (!isUnlocked2027()) {
-          showToast(`Not yet ${CONFIG.targetYear}! Please come back on January 1, ${CONFIG.targetYear}.`, 'error');
-          return;
-        }
         envelopeView.classList.remove('active');
         envelopeView.classList.add('hidden');
+        countdownView.classList.remove('active');
+        countdownView.classList.add('hidden');
         envelopeTap.classList.remove('bursting');
         letterView.classList.remove('hidden');
         letterView.classList.add('active');
@@ -1945,15 +2029,6 @@
       }
 
       function triggerOpenSequence() {
-        if (!isUnlocked2027()) {
-          initAudio();
-          playTone(220, 0.16, 0.03, 'triangle');
-          envelopeTap.classList.remove('locked-shake');
-          void envelopeTap.offsetWidth;
-          envelopeTap.classList.add('locked-shake');
-          showToast(`Not yet ${CONFIG.targetYear}! This letter unlocks on January 1, ${CONFIG.targetYear}.`, 'error');
-          return;
-        }
         if (isOpened || isBursting) return;
         isOpened = true;
         isBursting = true;
@@ -2015,7 +2090,7 @@
         e.preventDefault();
         const message = replyMessageInput.value.trim();
         if (!message) { replyStatusEl.textContent = 'Please write a short message first.'; return; }
-        const senderName = replySenderInput.value.trim() || activeLetter.recipient || 'Ja';
+        const senderName = replySenderInput.value.trim() || activeLetter.recipient || 'JANICE';
         replySubmitBtn.disabled = true;
         replyStatusEl.textContent = 'Sending...';
 
@@ -2024,7 +2099,7 @@
           if (supabaseClient) {
             const payload = {
               letter_id: currentLetterDocId || null,
-              letter_recipient: activeLetter.recipient || 'Ja',
+              letter_recipient: activeLetter.recipient || 'JANICE',
               sender_name: senderName,
               message,
               is_read: false
@@ -2087,6 +2162,7 @@
 
       window.addEventListener('resize', () => {
         resizeAmbient();
+        resizeLoadingCanvas();
         resizeHeroCanvas();
         if (explosionRunning) resizeExplosionCanvas();
       });
@@ -2094,6 +2170,7 @@
       window.addEventListener('load', () => {
         applyLetterToUI();
         resizeAmbient();
+        resizeLoadingCanvas();
         resizeHeroCanvas();
         resizeExplosionCanvas();
         bindHeroInteractions();
