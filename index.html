@@ -835,7 +835,6 @@
       <div class="terminal-frame">
         <div class="top-bar">
           <div class="bar-group">
-            <button id="music-toggle" class="ctrl-btn" type="button" aria-pressed="false">[ ♪ Music: OFF ]</button>
           </div>
           <div class="bar-group">
             <button id="replay-btn" class="ctrl-btn" type="button">[ ↺ Replay ]</button>
@@ -977,7 +976,6 @@
       const envHintEl = $('env-hint');
       const openBtn = $('open-btn');
 
-      const musicToggle = $('music-toggle');
       const replayBtn = $('replay-btn');
       const closeBtn = $('close-btn');
       const paletteBtn = $('palette-btn');
@@ -1647,18 +1645,25 @@
         requestAnimationFrame(mainAnimationLoop);
       }
 
-      /* Web Audio API Music Box ("Auld Lang Syne") */
+      /* Web Audio API Piano Box ("Mia & Sebastian's Theme" — La La Land) */
       let audioCtx = null, musicPlaying = false, musicTimer = null, noteIndex = 0;
-      const NOTE = { REST: 0, C4: 261.63, D4: 293.66, F4: 349.23, G4: 392.00, A4: 440.00, C5: 523.25, D5: 587.33, F5: 698.46, G5: 783.99 };
+      const NOTE = {
+        REST: 0,
+        F3: 174.61, G3: 196.00, Ab3: 207.65, A3: 220.00, Bb3: 233.08, C4: 261.63,
+        Db4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, G4: 392.00,
+        Ab4: 415.30, A4: 440.00, Bb4: 466.16, C5: 523.25, Db5: 554.37, D5: 587.33,
+        Eb5: 622.25, E5: 659.25, F5: 698.46, G5: 783.99, Ab5: 830.61
+      };
+      // Each entry: [melodyFreq, bassFreq, beats]
       const MELODY = [
-        [NOTE.C4, 1], [NOTE.F4, 1.5], [NOTE.F4, 0.5], [NOTE.F4, 1], [NOTE.A4, 1],
-        [NOTE.G4, 1.5], [NOTE.F4, 0.5], [NOTE.G4, 1], [NOTE.A4, 1],
-        [NOTE.F4, 1.5], [NOTE.F4, 0.5], [NOTE.A4, 1], [NOTE.C5, 1],
-        [NOTE.D5, 3], [NOTE.D5, 1],
-        [NOTE.C5, 1.5], [NOTE.A4, 0.5], [NOTE.A4, 1], [NOTE.F4, 1],
-        [NOTE.G4, 1.5], [NOTE.F4, 0.5], [NOTE.G4, 1], [NOTE.A4, 1],
-        [NOTE.F4, 1.5], [NOTE.D4, 0.5], [NOTE.D4, 1], [NOTE.C4, 1],
-        [NOTE.F4, 3], [NOTE.REST, 1]
+        [NOTE.C5, NOTE.F3, 1.0], [NOTE.Eb5, NOTE.C4, 1.0], [NOTE.D5, NOTE.F3, 1.0], [NOTE.C5, NOTE.C4, 1.0],
+        [NOTE.Bb4, NOTE.Eb4, 1.0], [NOTE.G4, NOTE.Bb3, 1.0], [NOTE.Ab4, NOTE.Eb4, 1.0], [NOTE.G4, NOTE.Bb3, 1.0],
+        [NOTE.F4, NOTE.Db4, 1.5], [NOTE.G4, NOTE.Ab3, 0.5], [NOTE.Ab4, NOTE.Db4, 1.0], [NOTE.C5, NOTE.Ab3, 1.0],
+        [NOTE.Bb4, NOTE.Bb3, 2.0], [NOTE.G4, NOTE.F3, 2.0],
+        [NOTE.C5, NOTE.F3, 1.0], [NOTE.Eb5, NOTE.C4, 1.0], [NOTE.F5, NOTE.F3, 1.0], [NOTE.Eb5, NOTE.C4, 1.0],
+        [NOTE.D5, NOTE.Eb4, 1.0], [NOTE.C5, NOTE.Bb3, 1.0], [NOTE.Bb4, NOTE.Eb4, 1.0], [NOTE.G4, NOTE.Bb3, 1.0],
+        [NOTE.Ab4, NOTE.Db4, 1.5], [NOTE.G4, NOTE.Ab3, 0.5], [NOTE.F4, NOTE.Db4, 1.0], [NOTE.Eb4, NOTE.Ab3, 1.0],
+        [NOTE.F4, NOTE.F3, 3.0], [NOTE.REST, NOTE.F3, 1.0]
       ];
 
       function initAudio() {
@@ -1673,7 +1678,7 @@
         } catch (err) { return null; }
       }
 
-      function playTone(freq, duration = 0.55, volume = 0.04, type = 'sine') {
+      function playTone(freq, duration = 0.7, volume = 0.04, type = 'sine') {
         try {
           const ctx = initAudio();
           if (!ctx || freq <= 0) return;
@@ -1683,15 +1688,15 @@
           osc.type = type; osc.frequency.setValueAtTime(freq, now);
           oscOver.type = 'triangle'; oscOver.frequency.setValueAtTime(freq * 2, now);
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.025);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
           gainOver.gain.setValueAtTime(0.0001, now);
-          gainOver.gain.linearRampToValueAtTime(volume * 0.2, now + 0.015);
-          gainOver.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.55);
+          gainOver.gain.linearRampToValueAtTime(volume * 0.16, now + 0.018);
+          gainOver.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.5);
           osc.connect(gain); oscOver.connect(gainOver);
           gain.connect(ctx.destination); gainOver.connect(ctx.destination);
           osc.start(now); oscOver.start(now);
-          osc.stop(now + duration + 0.04); oscOver.stop(now + duration + 0.04);
+          osc.stop(now + duration + 0.05); oscOver.stop(now + duration + 0.05);
         } catch (err) {}
       }
 
@@ -1717,41 +1722,36 @@
           gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.44);
           src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
           src.start(now);
-          [NOTE.F4, NOTE.A4, NOTE.C5, NOTE.D5, NOTE.F5, NOTE.G5].forEach((freq, idx) => {
-            setTimeout(() => playTone(freq, 0.9, 0.032, 'sine'), idx * 55);
+          [NOTE.F4, NOTE.Ab4, NOTE.C5, NOTE.Eb5, NOTE.F5, NOTE.G5].forEach((freq, idx) => {
+            setTimeout(() => playTone(freq, 0.95, 0.032, 'sine'), idx * 55);
           });
         } catch (err) {}
       }
 
       function playReplyChord() {
-        [NOTE.F4, NOTE.A4, NOTE.C5, NOTE.F5].forEach((f, idx) => {
+        [NOTE.F4, NOTE.Ab4, NOTE.C5, NOTE.F5].forEach((f, idx) => {
           setTimeout(() => playTone(f, 0.85, 0.03, 'sine'), idx * 65);
         });
       }
 
       function scheduleNextNote() {
         if (!musicPlaying) return;
-        const [freq, beats] = MELODY[noteIndex];
-        const beatMs = 470;
-        if (freq > 0) playTone(freq, (beats * beatMs) / 1000 * 1.45, 0.028, 'sine');
+        const [melFreq, bassFreq, beats] = MELODY[noteIndex];
+        const beatMs = 540;
+        const durSec = (beats * beatMs) / 1000 * 1.55;
+        if (bassFreq > 0) playTone(bassFreq, durSec * 1.15, 0.02, 'sine');
+        if (melFreq > 0) playTone(melFreq, durSec, 0.032, 'sine');
         noteIndex = (noteIndex + 1) % MELODY.length;
         musicTimer = setTimeout(scheduleNextNote, beats * beatMs);
       }
 
-      function setMusicState(on) {
-        musicPlaying = on;
+      function startAutoMusic() {
+        const ctx = initAudio();
+        if (!ctx) return;
+        if (ctx.state === 'running' && musicPlaying) return;
+        musicPlaying = true;
         if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
-        if (on) {
-          initAudio();
-          musicToggle.textContent = '[ ♪ Music: ON ]';
-          musicToggle.classList.add('music-on');
-          musicToggle.setAttribute('aria-pressed', 'true');
-          scheduleNextNote();
-        } else {
-          musicToggle.textContent = '[ ♪ Music: OFF ]';
-          musicToggle.classList.remove('music-on');
-          musicToggle.setAttribute('aria-pressed', 'false');
-        }
+        scheduleNextNote();
       }
 
       function renderEnvelope() {
@@ -2014,7 +2014,7 @@
         letterView.classList.remove('hidden');
         letterView.classList.add('active');
         requestAnimationFrame(resizeHeroCanvas);
-        setMusicState(true);
+        startAutoMusic();
         startTypewriter();
 
         if (currentLetterDocId && dbConnected && supabaseClient) {
@@ -2051,7 +2051,7 @@
         isOpened = false;
         isBursting = false;
         clearTyping();
-        setMusicState(false);
+        
         finishExplosion();
         letterView.classList.remove('active');
         letterView.classList.add('hidden');
@@ -2064,7 +2064,11 @@
       envelopeTap.addEventListener('click', triggerOpenSequence);
       closeBtn.addEventListener('click', closeLetter);
       replayBtn.addEventListener('click', () => { initAudio(); playTone(NOTE.F5, 0.35, 0.03, 'sine'); startTypewriter(); });
-      musicToggle.addEventListener('click', () => setMusicState(!musicPlaying));
+      function armAutoMusic() {
+        startAutoMusic();
+      }
+      document.addEventListener('pointerdown', armAutoMusic, { passive: true });
+      document.addEventListener('keydown', armAutoMusic, { passive: true });
       letterBox.addEventListener('click', () => { if (isTyping) renderFullLetter(); });
 
       paletteBtn.addEventListener('click', () => {
@@ -2169,6 +2173,7 @@
         resizeExplosionCanvas();
         bindHeroInteractions();
         initSupabaseAndMaybeLoadLetter();
+        startAutoMusic();
         requestAnimationFrame(mainAnimationLoop);
       });
     })();
